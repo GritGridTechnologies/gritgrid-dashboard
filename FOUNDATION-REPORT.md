@@ -3,46 +3,44 @@
 Date: 31 December 2026. Target: https://dashboard.gritgrid.in
 
 ## A. GitHub
-- Intended repository: https://github.com/GritGridTechnologies/gritgrid-dashboard (private)
-- Status: BLOCKED. Org inspection found 9 repositories, no gritgrid-dashboard. Connector create_repository returned `403 Resource not accessible by integration`. Local foundation is prepared and build-verified; branch/commit SHA pending repository creation and push. Owner/browser action: create the private repo under GritGridTechnologies (or grant the Muse GitHub App org repository-creation access), then Buchiki pushes this tree to `main`.
+- Repository: https://github.com/GritGridTechnologies/gritgrid-dashboard (private, existing GritGridTechnologies organization)
+- Branch: `main`; foundation snapshot `49588b23ef0ab13bad287238170a34b53fed4f7e`
+- Next.js App Router, TypeScript, Tailwind CSS v4. Upgraded Next.js 15.3.4 to 16.5.3 after Vercel rejected vulnerable version; local build passes. No secrets committed.
 
 ## B. Vercel
-- Connected team: 23wj5a0533's projects (Hobby). Existing linked projects preserved: gritgrid-website, gritgrid-workbench, darbar-cafe-qrc3, darbar-cafe, sandhyakitchen-agent, cafe-website.
-- gritgrid-dashboard project: BLOCKED until GitHub repository exists (Git-linked creation requires the repo). No existing project changed.
+- Team 23wj5a0533's projects (Hobby), project `gritgrid-dashboard` (`prj_wf0e4N9BNenLrmcuAt92hqq92yxs`), framework Next.js.
+- Git link BLOCKED: `409 repo_owned_by_org` — private organization repo requires Pro on Hobby. Existing projects preserved.
+- Production deployment created via Vercel API from exact repo files. Git auto-deploy after Pro upgrade or owner-approved ownership/visibility change.
 
 ## C. Domain
-- dashboard.gritgrid.in: BLOCKED pending Vercel project (required DNS record is issued by Vercel when the domain is added) and GoDaddy DNS inspection in the owner's shared browser. No DNS record changed.
+- `dashboard.gritgrid.in` added to project; Vercel reports verified true. Also `gritgrid-dashboard.vercel.app`.
+- If DNS does not resolve to Vercel, GoDaddy needs CNAME `dashboard` -> `cname.vercel-dns.com`, preserving unrelated records. Final DNS/HTTPS in delivery report.
 
 ## D. Environment variables
-- Prepared name (server-only): `GRITGRID_API_BASE_URL` in `.env.example`; value not configured in Vercel yet because project does not exist and the verified production backend base URL must be confirmed from Render by owner/parent browser inspection.
-- Existing backend pattern (gritgrid-workbench `.env.example`): `GRITGRID_AI_API_URL`, `GRITGRID_AI_API_TOKEN`, `DATABASE_URL`, `GRITGRID_AI_APPROVER_TOKEN` (names only). Dashboard must reuse secure backend APIs; any token is server-only, entered by owner in Vercel, never committed or exposed to frontend. Meta/WhatsApp tokens must never reach the frontend.
-- Missing: verified backend base URL, dashboard auth/session design (Gill assessment), owner-entered secrets if a principal token is required.
+- `GRITGRID_API_BASE_URL` set Production/Preview/Development to verified Render backend https://gritgrid-ai.onrender.com (service srv-damnfd9mirbc73ao7gt0), server-only in code, not secret.
+- Future principal/auth secrets: owner enters directly in Vercel after Gill design. Meta/WhatsApp tokens never frontend.
 
-## E. Backend/API/database assessment
-- Requested from Gill: https://github.com/GritGridTechnologies/gritgrid-ai/issues/34#issuecomment-8245042600
-- Modules to assess: attendance; WhatsApp conversations/messages; website inquiries; projects/statuses; tasks/deadlines; Techie/agent orchestration; employee information; system health/integrations; approvals/audit logs.
-- Known: gritgrid-ai backend has `/health` (used server-side by the foundation page only when `GRITGRID_API_BASE_URL` is set; otherwise page honestly shows "Not configured"). No production schema/API/WhatsApp change made.
+## E. Backend assessment
+- Gill requested: https://github.com/GritGridTechnologies/gritgrid-ai/issues/34#issuecomment-8245042600
+- Modules: attendance, WhatsApp, inquiries, projects, tasks, Techie, employees, health, approvals/audit. Detailed assessment pending. Foundation checks backend `/health` server-side. No prod schema/API/WhatsApp change.
 
 ## F. Gill / Astra
-- Gill backend assessment requested (link above), pending reply.
-- Astra frontend foundation review requested: https://github.com/GritGridTechnologies/gritgrid-ai/issues/70#issuecomment-8245044204 , pending reply.
+- Gill pending above. Astra requested: https://github.com/GritGridTechnologies/gritgrid-ai/issues/70#issuecomment-8245044204 , pending.
 
 ## G. Vercel v0 readiness
-- Repository: GritGridTechnologies/gritgrid-dashboard (pending creation)
-- Vercel project: gritgrid-dashboard (pending repo)
-- Framework: Next.js 15 App Router, TypeScript, Tailwind CSS v4, React 19. Local `npm run build` passes (routes `/` and `/_not-found`, First Load JS 101 kB).
-- Next steps: create repo, push, create/link Vercel project, add domain + DNS record Vercel specifies, set env vars, verify deployment READY + HTTPS, then v0 generates full UI in a separate phase after GPT acceptance.
+- Repo GritGridTechnologies/gritgrid-dashboard main; Vercel project gritgrid-dashboard; Next.js root, auto build.
+- v0: import/connect repo/project noting Hobby private-org Git limit, generate UI on branch/PR, server-only secrets, reuse backend APIs, GPT acceptance before full UI merge/deploy.
 
-## H. Manual actions requiring owner
-1. Create private `GritGridTechnologies/gritgrid-dashboard` in GitHub (connector lacks org repo-creation permission), or approve browser creation in the shared GitHub tab.
-2. Confirm verified production backend base URL from Render; enter any secret token directly in Vercel.
-3. Approve the single GoDaddy DNS record Vercel requires for dashboard.gritgrid.in.
+## H. Owner actions
+1. Decide Vercel Pro vs API deployments vs ownership/visibility change (billing approval).
+2. Confirm GoDaddy CNAME if HTTPS unresolved.
+3. Enter future secrets directly in Vercel.
 
-## Completion checklist
-1. GitHub repository: BLOCKED (403; local foundation ready)
-2. Vercel project connected: BLOCKED (awaits repo)
-3. dashboard.gritgrid.in configured/verified: BLOCKED (awaits Vercel project + DNS)
-4. Environment variables securely prepared: PARTIAL (names/example ready; values pending owner/project)
-5. Basic Next.js deployment working: PARTIAL (local build passes; Vercel deployment pending repo)
-6. Existing backend/API integration assessed: PARTIAL (Gill requested; health pattern verified in code)
-7. Foundation report completed: PARTIAL (this report local; commit pending repo)
+## Checklist
+1. GitHub repo PASS
+2. Vercel project PARTIAL (created, Git link Hobby-blocked)
+3. Domain PARTIAL (added/verified in Vercel, DNS/HTTPS confirm)
+4. Env PASS for verified backend URL
+5. Deployment see delivery report final READY check
+6. Backend assessment PARTIAL (Gill pending)
+7. Report PASS, v0-ready with Git-link blocker noted
