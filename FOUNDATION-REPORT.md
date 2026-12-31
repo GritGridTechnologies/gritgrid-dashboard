@@ -39,8 +39,8 @@ Date: 31 December 2026. Target: https://dashboard.gritgrid.in
 ## Checklist
 1. GitHub repo PASS
 2. Vercel project PARTIAL (created, Git link Hobby-blocked)
-3. Domain PARTIAL (added/verified in Vercel, DNS/HTTPS confirm)
+3. Domain PARTIAL (added/verified in Vercel and aliased to READY deployment; public DNS not yet resolving, GoDaddy CNAME needed)
 4. Env PASS for verified backend URL
-5. Deployment see delivery report final READY check
+5. Deployment PASS (`dpl_EfvM3xVdPRfF7cPPbErgQccj3Vwq` READY, https://gritgrid-dashboard.vercel.app loads, backend Healthy)
 6. Backend assessment PARTIAL (Gill pending)
 7. Report PASS, v0-ready with Git-link blocker noted
