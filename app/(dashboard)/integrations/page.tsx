@@ -49,13 +49,13 @@ export default async function IntegrationsPage() {
         {data.map((item) => {
           const Icon = STATUS_ICON[item.status];
           return (
-            <Card key={item.id} className="flex flex-col">
+            <Card key={item.id} className="flex flex-col transition-[border-color,box-shadow] hover:border-brand/30 hover:shadow-glow">
               <CardContent className="flex flex-1 flex-col gap-3 p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 ring-1 ring-inset ring-line">
                       <Icon
-                        className={`h-4 w-4 ${item.status === "connected" ? "text-brand" : item.status === "not_configured" ? "text-faint" : item.status === "degraded" ? "text-warn" : "text-danger"}`}
+                        className={`h-4 w-4 ${item.status === "connected" ? "text-success" : item.status === "not_configured" ? "text-faint" : item.status === "degraded" ? "text-warn" : "text-danger"}`}
                         aria-hidden="true"
                       />
                     </span>

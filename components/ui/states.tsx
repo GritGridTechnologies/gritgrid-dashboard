@@ -18,8 +18,8 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-2 px-6 py-12 text-center", className)}>
-      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface text-faint">
+    <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-2/50 px-6 py-12 text-center", className)}>
+      <div className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-elevated text-accent">
         {icon ?? <Inbox className="h-5 w-5" aria-hidden="true" />}
       </div>
       <h3 className="mt-4 text-sm font-semibold text-ink">{title}</h3>
@@ -41,7 +41,7 @@ export function ErrorState({
   className?: string;
 }) {
   return (
-    <div role="alert" className={cn("flex flex-col items-center justify-center rounded-xl border border-danger/25 bg-danger-soft/50 px-6 py-10 text-center", className)}>
+    <div role="alert" className={cn("flex flex-col items-center justify-center rounded-xl border border-danger/30 bg-danger-soft/50 px-6 py-10 text-center", className)}>
       <AlertTriangle className="h-5 w-5 text-danger" aria-hidden="true" />
       <h3 className="mt-3 text-sm font-semibold text-ink">{title}</h3>
       <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">{description}</p>
@@ -65,7 +65,7 @@ export function PermissionDenied({
   className?: string;
 }) {
   return (
-    <div role="alert" className={cn("flex flex-col items-start gap-2 rounded-xl border border-warn/25 bg-warn-soft/60 px-5 py-4", className)}>
+    <div role="alert" className={cn("flex flex-col items-start gap-2 rounded-xl border border-warn/30 bg-warn-soft/50 px-5 py-4", className)}>
       <div className="flex items-center gap-2 text-sm font-semibold text-ink">
         <Lock className="h-4 w-4 text-warn" aria-hidden="true" />
         {title}
@@ -76,7 +76,7 @@ export function PermissionDenied({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-md bg-line/70", className)} aria-hidden="true" />;
+  return <div className={cn("animate-pulse rounded-md bg-elevated/80", className)} aria-hidden="true" />;
 }
 
 export function PageSkeleton() {

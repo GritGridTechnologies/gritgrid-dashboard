@@ -6,11 +6,19 @@ export function TableWrap({ className, ...props }: HTMLAttributes<HTMLDivElement
 }
 
 export function Table({ className, ...props }: HTMLAttributes<HTMLTableElement>) {
-  return <table className={cn("w-full min-w-[640px] border-collapse text-left text-sm", className)} {...props} />;
+  return <table className={cn("w-full min-w-[640px] border-collapse text-left text-sm text-ink", className)} {...props} />;
 }
 
 export function THead({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn("bg-surface-2 text-[11px] uppercase tracking-[0.08em] text-faint", className)} {...props} />;
+  return (
+    <thead
+      className={cn(
+        "sticky top-0 z-10 bg-surface-2 text-[11px] uppercase tracking-[0.08em] text-muted shadow-[inset_0_-1px_0_var(--color-line)]",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export function TBody({ className, ...props }: HTMLAttributes<HTMLTableSectionElement>) {
@@ -18,7 +26,7 @@ export function TBody({ className, ...props }: HTMLAttributes<HTMLTableSectionEl
 }
 
 export function TR({ className, ...props }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn("transition-colors hover:bg-surface-2/70", className)} {...props} />;
+  return <tr className={cn("transition-colors hover:bg-elevated/50 data-[state=selected]:bg-brand/10", className)} {...props} />;
 }
 
 export function TH({ className, ...props }: ThHTMLAttributes<HTMLTableCellElement>) {

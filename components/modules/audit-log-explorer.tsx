@@ -124,7 +124,7 @@ export function AuditLogExplorer({ entries }: { entries: AuditLogEntry[] }) {
                     <TD>
                       <button
                         type="button"
-                        className="font-mono text-xs text-brand hover:underline"
+                        className="rounded font-mono text-xs text-accent hover:text-lavender hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender"
                         onClick={(ev) => {
                           ev.stopPropagation();
                           setSelected(e);
@@ -199,7 +199,7 @@ export function AuditLogExplorer({ entries }: { entries: AuditLogEntry[] }) {
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Metadata (sensitive keys redacted)
               </p>
-              <pre className="scroll-thin max-h-72 overflow-auto rounded-lg border border-line bg-navy p-3.5 font-mono text-[11px] leading-relaxed text-on-navy">
+              <pre className="scroll-thin max-h-72 overflow-auto rounded-lg border border-line bg-canvas p-3.5 font-mono text-[11px] leading-relaxed text-ink">
                 {JSON.stringify(selected.metadata, null, 2)}
               </pre>
               <p className="mt-2 text-[11px] leading-relaxed text-faint">

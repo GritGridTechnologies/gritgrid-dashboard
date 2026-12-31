@@ -29,12 +29,14 @@ export function AgentsGrid({ agents }: { agents: Agent[] }) {
             type="button"
             aria-pressed={status === s}
             onClick={() => setStatus(s)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
-              status === s ? "border-navy bg-navy text-on-navy" : "border-line bg-surface text-muted hover:bg-surface-2 hover:text-ink"
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender ${
+              status === s
+                ? "border-brand/40 bg-brand/20 text-lavender"
+                : "border-line bg-surface text-muted hover:bg-elevated hover:text-ink"
             }`}
           >
             {s === "all" ? "All agents" : titleCase(s)}
-            <span className={`rounded px-1 font-mono text-[10px] ${status === s ? "bg-white/15" : "bg-surface-2"}`}>{counts[s] ?? 0}</span>
+            <span className={`rounded px-1 font-mono text-[10px] ${status === s ? "bg-brand/25 text-lavender" : "bg-elevated text-muted"}`}>{counts[s] ?? 0}</span>
           </button>
         ))}
       </div>
@@ -44,10 +46,10 @@ export function AgentsGrid({ agents }: { agents: Agent[] }) {
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           {filtered.map((agent) => (
-            <article key={agent.id} className="flex flex-col rounded-xl border border-line bg-surface p-5 card-shadow">
+            <article key={agent.id} className="panel-sheen flex flex-col rounded-xl border border-line bg-surface p-5 card-shadow transition-[border-color,box-shadow] hover:border-brand/30 hover:shadow-glow">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-navy text-on-navy">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-lavender ring-1 ring-inset ring-brand/25">
                     <Bot className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
@@ -113,7 +115,7 @@ export function AgentsGrid({ agents }: { agents: Agent[] }) {
                         key={run.id}
                         title={`${run.status} · ${formatDuration(run.durationMs)} · ${formatDateTime(run.startedAt)}`}
                         className={`h-5 w-7 rounded-sm ${
-                          run.status === "success" ? "bg-brand" : run.status === "failed" ? "bg-danger" : "bg-line-strong"
+                          run.status === "success" ? "bg-success" : run.status === "failed" ? "bg-danger" : "bg-line-strong"
                         }`}
                       >
                         <span className="sr-only">

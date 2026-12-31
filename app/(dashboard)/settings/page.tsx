@@ -52,7 +52,7 @@ export default async function SettingsPage() {
                 API keys, WhatsApp tokens and session secrets are configured directly in the hosting environment and are never
                 entered, displayed or stored in this dashboard.
               </p>
-              <Link href="/integrations" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">
+              <Link href="/integrations" className="inline-flex items-center gap-1.5 rounded text-xs font-semibold text-accent hover:text-lavender hover:underline">
                 <Plug className="h-3.5 w-3.5" aria-hidden="true" />
                 View connection status
               </Link>

@@ -123,7 +123,7 @@ export default async function EmployeeDetailPage({ params }: { params: Promise<{
                 <dd className="mt-1 flex items-center gap-2 text-ink">
                   <UserRound className="h-3.5 w-3.5 shrink-0 text-muted" aria-hidden="true" />
                   {employee.managerId && employee.managerName ? (
-                    <Link href={`/employees/${employee.managerId}`} className="font-medium text-brand hover:underline">
+                    <Link href={`/employees/${employee.managerId}`} className="font-medium text-accent hover:text-lavender hover:underline">
                       {employee.managerName}
                     </Link>
                   ) : (
@@ -166,7 +166,7 @@ export default async function EmployeeDetailPage({ params }: { params: Promise<{
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Recent attendance" description="Latest recorded attendance entries." action={<Link href="/attendance" className="text-xs font-semibold text-brand hover:underline">Attendance dashboard</Link>} />
+          <CardHeader title="Recent attendance" description="Latest recorded attendance entries." action={<Link href="/attendance" className="rounded text-xs font-semibold text-accent hover:text-lavender hover:underline">Attendance dashboard</Link>} />
           <CardContent className="p-0">
             {empAttendance.length === 0 ? (
               <p className="px-5 py-8 text-center text-sm text-muted">No attendance records in the current window.</p>
@@ -198,7 +198,7 @@ export default async function EmployeeDetailPage({ params }: { params: Promise<{
         </Card>
 
         <Card>
-          <CardHeader title="Assigned tasks" description="Tasks where this employee is the assignee." action={<Link href="/tasks" className="text-xs font-semibold text-brand hover:underline">Task board</Link>} />
+          <CardHeader title="Assigned tasks" description="Tasks where this employee is the assignee." action={<Link href="/tasks" className="rounded text-xs font-semibold text-accent hover:text-lavender hover:underline">Task board</Link>} />
           <CardContent className="p-0">
             {empTasks.length === 0 ? (
               <p className="px-5 py-8 text-center text-sm text-muted">No tasks are assigned to this employee.</p>

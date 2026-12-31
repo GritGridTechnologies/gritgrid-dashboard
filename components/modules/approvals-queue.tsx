@@ -70,7 +70,7 @@ export function ApprovalsQueue({
     <div className="space-y-4">
       <ActionFeedback result={state} />
 
-      <div role="tablist" aria-label="Approval queue" className="inline-flex rounded-lg border border-line bg-surface p-1">
+      <div role="tablist" aria-label="Approval queue" className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-line bg-surface p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -78,12 +78,14 @@ export function ApprovalsQueue({
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
-              tab === t.id ? "bg-navy text-on-navy" : "text-muted hover:bg-surface-2 hover:text-ink"
+            className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender ${
+              tab === t.id
+                ? "bg-brand/20 text-lavender ring-1 ring-inset ring-brand/30"
+                : "text-muted hover:bg-elevated hover:text-ink"
             }`}
           >
             {t.label}
-            <span className={`rounded px-1 font-mono text-[10px] ${tab === t.id ? "bg-white/15" : "bg-surface-2"}`}>{t.count}</span>
+            <span className={`rounded px-1 font-mono text-[10px] ${tab === t.id ? "bg-brand/25 text-lavender" : "bg-elevated text-muted"}`}>{t.count}</span>
           </button>
         ))}
       </div>
@@ -97,7 +99,7 @@ export function ApprovalsQueue({
         <ul className="grid gap-3">
           {items.map((a) => (
             <li key={a.id}>
-              <article className="rounded-xl border border-line bg-surface p-4 card-shadow">
+              <article className="panel-sheen rounded-xl border border-line bg-surface p-4 card-shadow transition-[border-color,box-shadow] hover:border-brand/30 hover:shadow-glow">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex min-w-0 items-start gap-3">
                     <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${a.risk === "high" ? "bg-danger-soft text-danger" : a.risk === "medium" ? "bg-warn-soft text-warn" : "bg-surface-2 text-muted"}`}>

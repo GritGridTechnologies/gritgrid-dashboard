@@ -1,7 +1,7 @@
 # GritGrid Company Dashboard
 
 Premium enterprise operations dashboard for **GritGrid Technologies** (`dashboard.gritgrid.in`).
-Next.js 16 App Router · TypeScript · Tailwind CSS v4 · Recharts.
+Next.js 16 App Router · TypeScript · Tailwind CSS v4 · Recharts. Premium dark-purple enterprise theme driven by shared design tokens in `app/globals.css`.
 
 ## Modules
 
@@ -118,7 +118,7 @@ Backend-side only (the dashboard never receives or stores these):
 ```
 app/(dashboard)/…        Routes (all 15 navigation destinations + detail pages)
 app/api/health/route.ts  Sanitised live health payload for System Health
-components/layout/       App shell: collapsible navy sidebar, mobile nav, top bar, command palette, notifications, profile
+components/layout/       App shell: collapsible dark-purple sidebar, mobile nav, top bar, command palette, notifications, profile
 components/ui/           Tokens-based primitives (badge, card, button, form, overlay, table, states)
 components/charts/       Recharts wrappers and progress bars
 components/modules/      Feature views (activity, employees, attendance, WhatsApp, inquiries, projects, tasks, orchestration, …)

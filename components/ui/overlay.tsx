@@ -52,10 +52,10 @@ export function Drawer({
         aria-label="Close panel"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-navy/45 backdrop-blur-[1px]"
+        className="absolute inset-0 cursor-default bg-canvas/80 backdrop-blur-sm"
       />
-      <div className={cn("relative flex h-full w-full flex-col bg-surface shadow-2xl animate-rise", width)}>
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+      <div className={cn("relative flex h-full w-full flex-col border-l border-line bg-surface shadow-pop animate-rise", width)}>
+        <div className="flex items-start justify-between gap-4 border-b border-line bg-surface-2/40 px-5 py-4">
           <div className="min-w-0">
             <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>
             {description ? <p className="mt-1 text-xs leading-relaxed text-muted">{description}</p> : null}
@@ -65,13 +65,13 @@ export function Drawer({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-elevated text-muted transition-colors hover:border-brand/40 hover:text-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         <div className="scroll-thin flex-1 overflow-y-auto px-5 py-5">{children}</div>
-        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-4">{footer}</div> : null}
+        {footer ? <div className="flex flex-wrap justify-end gap-2 border-t border-line bg-surface-2/40 px-5 py-4">{footer}</div> : null}
       </div>
     </div>
   );
@@ -109,9 +109,9 @@ export function ConfirmDialog({
         aria-label="Cancel"
         tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-navy/50 backdrop-blur-[1px]"
+        className="absolute inset-0 cursor-default bg-canvas/80 backdrop-blur-sm"
       />
-      <div className="relative w-full max-w-md rounded-xl border border-line bg-surface p-5 shadow-2xl animate-rise">
+      <div className="relative w-full max-w-md rounded-2xl border border-line bg-surface p-5 shadow-pop animate-rise">
         <div className="flex items-start justify-between gap-4">
           <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>
           <button
@@ -119,7 +119,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-elevated text-muted transition-colors hover:border-brand/40 hover:text-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

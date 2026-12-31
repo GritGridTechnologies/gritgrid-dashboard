@@ -20,8 +20,8 @@ export function ActionFeedback({ result, className }: { result: ActionResult<unk
 
   if (result.ok) {
     return (
-      <div role="status" className={`flex items-start gap-2.5 rounded-lg border border-brand/20 bg-brand-soft px-3.5 py-2.5 text-sm text-ink ${className ?? ""}`}>
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+      <div role="status" className={`flex items-start gap-2.5 rounded-lg border border-success/30 bg-success-soft/70 px-3.5 py-2.5 text-sm text-ink ${className ?? ""}`}>
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
         <div>
           <p className="font-medium">{result.message}</p>
           {result.data !== undefined && result.data !== null && typeof result.data === "object" && "auditId" in (result.data as object) ? (
@@ -34,14 +34,14 @@ export function ActionFeedback({ result, className }: { result: ActionResult<unk
 
   const meta = CODE_META[result.code];
   const Icon = meta.icon;
-  const toneClass =
-    result.code === "forbidden" || result.code === "unauthenticated"
-      ? "border-warn/25 bg-warn-soft/70"
-      : "border-danger/25 bg-danger-soft/60";
+  const isWarning = result.code === "forbidden" || result.code === "unauthenticated";
+  const toneClass = isWarning
+    ? "border-warn/30 bg-warn-soft/60"
+    : "border-danger/30 bg-danger-soft/60";
 
   return (
     <div role="alert" className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-sm text-ink ${toneClass} ${className ?? ""}`}>
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-warn" aria-hidden="true" />
+      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${isWarning ? "text-warn" : "text-danger"}`} aria-hidden="true" />
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="outline" className="bg-surface/70">

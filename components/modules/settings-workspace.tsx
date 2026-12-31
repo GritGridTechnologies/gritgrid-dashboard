@@ -40,7 +40,7 @@ export function SettingsWorkspace({
         />
       ) : null}
 
-      <div role="tablist" aria-label="Settings sections" className="inline-flex flex-wrap rounded-lg border border-line bg-surface p-1">
+      <div role="tablist" aria-label="Settings sections" className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-line bg-surface p-1">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -49,8 +49,10 @@ export function SettingsWorkspace({
             aria-selected={section === id}
             onClick={() => setSection(id)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-              section === id ? "bg-navy text-on-navy" : "text-muted hover:bg-surface-2 hover:text-ink",
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+              section === id
+                ? "bg-brand/20 text-lavender ring-1 ring-inset ring-brand/30"
+                : "text-muted hover:bg-elevated hover:text-ink",
             )}
           >
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />

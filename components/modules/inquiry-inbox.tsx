@@ -142,10 +142,12 @@ export function InquiryInbox({
                       <p className="font-medium text-ink">{i.contactName}</p>
                       <p className="text-xs text-muted">{i.company ?? "Individual"}</p>
                     </TD>
-                    <TD className="max-w-64">
-                      <button type="button" onClick={() => setSelected(i)} className="truncate text-left font-medium text-brand hover:underline">
-                        {i.subject}
-                      </button>
+                    <TD className="w-60 max-w-60">
+                      <div className="w-52 max-w-full overflow-hidden">
+                        <button type="button" onClick={() => setSelected(i)} className="block w-full truncate rounded text-left font-medium text-accent hover:text-lavender hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender">
+                          {i.subject}
+                        </button>
+                      </div>
                     </TD>
                     <TD className="text-muted">{titleCase(i.source)}</TD>
                     <TD><Badge tone={INQUIRY_STATUS_TONE[i.status]}>{titleCase(i.status)}</Badge></TD>
@@ -177,7 +179,7 @@ export function InquiryInbox({
           selected ? (
             <Link
               href={`/inquiries/${selected.id}`}
-              className="inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-2"
+              className="inline-flex h-8 items-center rounded-lg border border-brand/25 bg-elevated px-3 text-xs font-semibold text-lavender transition-colors hover:border-brand/50 hover:bg-navy-2"
             >
               Open full view
             </Link>
