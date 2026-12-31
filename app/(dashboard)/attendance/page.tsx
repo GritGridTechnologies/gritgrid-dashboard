@@ -30,7 +30,7 @@ export default async function AttendancePage() {
       />
 
       <div className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
-        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-navy-3" aria-hidden="true" />
+        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
         <p>
           Attendance records are managed by the HR backend and time-capture sources. This dashboard intentionally provides no edit
           controls — corrections are made in the HR system of record so the audit trail stays intact.

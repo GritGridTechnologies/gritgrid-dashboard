@@ -18,7 +18,7 @@ const STATUS_ICON: Record<HealthStatus, typeof CheckCircle2> = {
 };
 
 const STATUS_COLOR: Record<HealthStatus, string> = {
-  healthy: "text-brand",
+  healthy: "text-success",
   degraded: "text-warn",
   unhealthy: "text-danger",
   unknown: "text-faint",
@@ -59,7 +59,7 @@ export function HealthPanel({
       <Card>
         <CardContent className="flex flex-col gap-5 p-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-start gap-4">
-            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-2 ring-1 ring-inset ring-line ${STATUS_COLOR[health.status]}`}>
+            <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-elevated ring-1 ring-inset ring-line ${STATUS_COLOR[health.status]}`}>
               {(() => {
                 const Icon = primaryIcon;
                 return <Icon className="h-6 w-6" aria-hidden="true" />;

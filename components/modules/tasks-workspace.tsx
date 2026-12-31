@@ -117,8 +117,8 @@ export function TasksWorkspace({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 xl:flex-row xl:items-center">
-        <div className="flex rounded-lg border border-line bg-surface-2 p-1" role="tablist" aria-label="Task view">
+      <div className="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4 xl:flex-row xl:flex-wrap xl:items-center">
+        <div className="flex shrink-0 self-start rounded-lg border border-line bg-surface-2 p-1" role="tablist" aria-label="Task view">
           {(
             [
               { id: "table", label: "Table", icon: Table2 },
@@ -133,8 +133,8 @@ export function TasksWorkspace({
               aria-selected={view === id}
               onClick={() => setView(id)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                view === id ? "bg-navy text-on-navy" : "text-muted hover:bg-surface hover:text-ink",
+                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+                view === id ? "bg-brand/20 text-lavender ring-1 ring-inset ring-brand/30" : "text-muted hover:bg-elevated hover:text-ink",
               )}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function TasksWorkspace({
           ))}
         </div>
 
-        <div className="relative min-w-0 flex-1">
+        <div className="relative min-w-48 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden="true" />
           <Input
             aria-label="Search tasks"
@@ -183,7 +183,7 @@ export function TasksWorkspace({
               ))}
             </Select>
           ) : null}
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface px-3 text-xs font-medium text-ink">
+          <label className="inline-flex h-9.5 cursor-pointer items-center gap-2 rounded-lg border border-line bg-surface-2/70 px-3 text-xs font-medium text-ink transition-colors hover:border-line-strong">
             <input
               type="checkbox"
               checked={overdueOnly}
@@ -227,10 +227,12 @@ export function TasksWorkspace({
                 {tableRows.map((t) => (
                   <TR key={t.id}>
                     <TD className="whitespace-nowrap font-mono text-xs font-semibold text-ink">{t.key}</TD>
-                    <TD className="max-w-72">
-                      <button type="button" onClick={() => setSelectedId(t.id)} className="truncate text-left font-medium text-brand hover:underline">
-                        {t.title}
-                      </button>
+                    <TD className="w-64 max-w-64">
+                      <div className="w-56 max-w-full overflow-hidden">
+                        <button type="button" onClick={() => setSelectedId(t.id)} className="block w-full truncate rounded text-left font-medium text-accent hover:text-lavender hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender">
+                          {t.title}
+                        </button>
+                      </div>
                     </TD>
                     <TD className="text-muted">{t.projectName}</TD>
                     <TD><Badge tone={TASK_STATUS_TONE[t.status]}>{TASK_STATUS_LABEL[t.status]}</Badge></TD>
@@ -263,7 +265,7 @@ export function TasksWorkspace({
               <section key={col} aria-label={`${TASK_STATUS_LABEL[col]} tasks`} className="flex w-72 shrink-0 flex-col rounded-xl border border-line bg-surface-2/70">
                 <header className="flex items-center justify-between border-b border-line px-3.5 py-2.5">
                   <span className="flex items-center gap-2 text-xs font-semibold text-ink">
-                    <span className={cn("h-2 w-2 rounded-full", col === "done" ? "bg-faint" : col === "review" ? "bg-warn" : col === "in_progress" ? "bg-brand" : "bg-line-strong")} aria-hidden="true" />
+                    <span className={cn("h-2 w-2 rounded-full", col === "done" ? "bg-success" : col === "review" ? "bg-warn" : col === "in_progress" ? "bg-progress" : "bg-line-strong")} aria-hidden="true" />
                     {TASK_STATUS_LABEL[col]}
                   </span>
                   <Badge tone="neutral">{items.length}</Badge>
@@ -274,7 +276,7 @@ export function TasksWorkspace({
                       <button
                         type="button"
                         onClick={() => setSelectedId(t.id)}
-                        className="w-full rounded-lg border border-line bg-surface p-3 text-left card-shadow transition-colors hover:border-line-strong"
+                        className="w-full rounded-lg border border-line bg-surface p-3 text-left card-shadow transition-[border-color,background-color,box-shadow] hover:border-brand/40 hover:bg-surface-2/60 hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-mono text-[10px] font-semibold text-faint">{t.key}</span>
@@ -333,8 +335,8 @@ export function TasksWorkspace({
                   key={key}
                   className={cn(
                     "min-h-24 border-b border-r border-line p-1.5 last:border-r-0",
-                    !inMonth && "bg-surface-2/60",
-                    isToday && "bg-brand-soft/50",
+                    !inMonth && "bg-canvas/40",
+                    isToday && "bg-brand/10",
                   )}
                 >
                   <div className="flex items-center justify-between px-0.5">
@@ -351,12 +353,12 @@ export function TasksWorkspace({
                           onClick={() => setSelectedId(t.id)}
                           title={`${t.key} · ${t.title}`}
                           className={cn(
-                            "w-full truncate rounded px-1.5 py-0.5 text-left text-[10px] font-medium",
+                            "w-full truncate rounded px-1.5 py-0.5 text-left text-[10px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
                             t.priority === "urgent"
-                              ? "bg-danger-soft text-danger"
+                              ? "bg-danger-soft text-danger hover:bg-danger/15"
                               : t.status === "done"
-                                ? "bg-surface-2 text-faint line-through"
-                                : "bg-navy/8 text-ink hover:bg-navy/15",
+                                ? "bg-elevated/60 text-faint line-through"
+                                : "bg-brand/12 text-lavender hover:bg-brand/20",
                           )}
                         >
                           {t.title}

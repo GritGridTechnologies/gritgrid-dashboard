@@ -19,26 +19,28 @@ import type {
   HealthStatus,
 } from "@/lib/domain/types";
 
+// Status colours: emerald = success/healthy, amber = warning/pending,
+// soft red = error/failed, lavender = informational, blue = in-progress.
 export const EMPLOYEE_STATUS_TONE: Record<EmployeeStatus, BadgeTone> = {
-  active: "brand",
+  active: "success",
   on_leave: "warn",
-  probation: "navy",
+  probation: "progress",
   inactive: "neutral",
 };
 
 export const ATTENDANCE_TONE: Record<AttendanceStatus, BadgeTone> = {
-  present: "brand",
+  present: "success",
   late: "warn",
   absent: "danger",
-  leave: "navy",
+  leave: "info",
   remote: "outline",
 };
 
 export const INQUIRY_STATUS_TONE: Record<InquiryStatus, BadgeTone> = {
-  new: "navy",
-  in_progress: "brand",
+  new: "info",
+  in_progress: "progress",
   waiting: "warn",
-  resolved: "neutral",
+  resolved: "success",
   closed: "neutral",
 };
 
@@ -50,19 +52,19 @@ export const PRIORITY_TONE: Record<InquiryPriority | TaskPriority, BadgeTone> = 
 };
 
 export const PROJECT_STATUS_TONE: Record<ProjectStatus, BadgeTone> = {
-  planning: "navy",
-  active: "brand",
-  on_hold: "neutral",
+  planning: "info",
+  active: "progress",
+  on_hold: "warn",
   at_risk: "danger",
-  completed: "outline",
+  completed: "success",
 };
 
 export const TASK_STATUS_TONE: Record<TaskStatus, BadgeTone> = {
   backlog: "neutral",
   todo: "outline",
-  in_progress: "brand",
+  in_progress: "progress",
   review: "warn",
-  done: "neutral",
+  done: "success",
 };
 
 export const TASK_STATUS_LABEL: Record<TaskStatus, string> = {
@@ -75,32 +77,32 @@ export const TASK_STATUS_LABEL: Record<TaskStatus, string> = {
 
 export const WA_MESSAGE_TONE: Record<WaMessageStatus, BadgeTone> = {
   queued: "neutral",
-  sent: "navy",
-  delivered: "brand",
-  read: "brand",
+  sent: "progress",
+  delivered: "success",
+  read: "success",
   failed: "danger",
 };
 
 export const RUN_STATUS_TONE: Record<WorkflowRunStatus, BadgeTone> = {
-  success: "brand",
+  success: "success",
   failed: "danger",
-  running: "navy",
+  running: "progress",
   queued: "neutral",
   retrying: "warn",
   cancelled: "neutral",
 };
 
 export const STEP_STATUS_TONE: Record<WorkflowStepStatus, BadgeTone> = {
-  success: "brand",
+  success: "success",
   failed: "danger",
-  running: "navy",
+  running: "progress",
   pending: "neutral",
   skipped: "outline",
   retrying: "warn",
 };
 
 export const AGENT_STATUS_TONE: Record<AgentStatus, BadgeTone> = {
-  active: "brand",
+  active: "success",
   idle: "neutral",
   paused: "warn",
   error: "danger",
@@ -108,7 +110,7 @@ export const AGENT_STATUS_TONE: Record<AgentStatus, BadgeTone> = {
 
 export const APPROVAL_STATUS_TONE: Record<ApprovalStatus, BadgeTone> = {
   pending: "warn",
-  approved: "brand",
+  approved: "success",
   rejected: "danger",
 };
 
@@ -119,21 +121,21 @@ export const RISK_TONE: Record<ApprovalRisk, BadgeTone> = {
 };
 
 export const AUDIT_RESULT_TONE: Record<AuditResult, BadgeTone> = {
-  success: "brand",
+  success: "success",
   denied: "warn",
   blocked: "warn",
   failed: "danger",
 };
 
 export const ACTIVITY_STATUS_TONE: Record<ActivityStatus, BadgeTone> = {
-  success: "brand",
+  success: "success",
   warning: "warn",
   error: "danger",
-  info: "navy",
+  info: "info",
 };
 
 export const INTEGRATION_STATUS_TONE: Record<IntegrationStatus, BadgeTone> = {
-  connected: "brand",
+  connected: "success",
   degraded: "warn",
   not_configured: "neutral",
   error: "danger",
@@ -147,7 +149,7 @@ export const INTEGRATION_STATUS_LABEL: Record<IntegrationStatus, string> = {
 };
 
 export const HEALTH_TONE: Record<HealthStatus, BadgeTone> = {
-  healthy: "brand",
+  healthy: "success",
   degraded: "warn",
   unhealthy: "danger",
   unknown: "neutral",

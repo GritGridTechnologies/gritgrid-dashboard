@@ -55,7 +55,7 @@ export default async function WhatsAppPage() {
       </div>
 
       <div className="flex items-start gap-2.5 rounded-xl border border-line bg-surface px-4 py-3 text-xs leading-relaxed text-muted">
-        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+        <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
         <p>
           <span className="font-semibold text-ink">How sending works:</span> the composer validates the recipient and content in the
           browser and again on the server, shows a preview, then requires explicit confirmation. The server action calls the

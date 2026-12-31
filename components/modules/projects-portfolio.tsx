@@ -100,13 +100,13 @@ export function ProjectsPortfolio({
               <Link
                 key={p.id}
                 href={`/projects/${p.id}`}
-                className="group flex flex-col rounded-xl border border-line bg-surface p-5 card-shadow transition-colors hover:border-line-strong hover:bg-surface-2/40"
+                className="panel-sheen group flex flex-col rounded-xl border border-line bg-surface p-5 card-shadow transition-[transform,border-color,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-brand/40 hover:bg-surface-2/50 hover:shadow-glow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-[11px] font-semibold text-faint">{p.code}</span>
                   <Badge tone={PROJECT_STATUS_TONE[p.status]}>{titleCase(p.status)}</Badge>
                 </div>
-                <h2 className="mt-2 text-balance text-base font-semibold leading-snug tracking-tight text-ink group-hover:text-brand">
+                <h2 className="mt-2 text-balance text-base font-semibold leading-snug tracking-tight text-ink transition-colors group-hover:text-lavender">
                   {p.name}
                 </h2>
                 <p className="mt-1 text-xs text-muted">{p.client}</p>
@@ -118,7 +118,7 @@ export function ProjectsPortfolio({
                   </div>
                   <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-2 ring-1 ring-inset ring-line">
                     <div
-                      className={`h-full rounded-full ${p.status === "at_risk" ? "bg-danger" : "bg-brand"}`}
+                      className={`h-full rounded-full ${p.status === "at_risk" ? "bg-danger" : "bg-gradient-to-r from-brand to-accent"}`}
                       style={{ width: `${p.progress}%` }}
                     />
                   </div>

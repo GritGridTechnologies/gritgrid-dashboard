@@ -21,8 +21,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 const MILESTONE_META = {
-  done: { tone: "brand", label: "Done", icon: CheckCircle2 },
-  in_progress: { tone: "navy", label: "In progress", icon: Clock3 },
+  done: { tone: "success", label: "Done", icon: CheckCircle2 },
+  in_progress: { tone: "progress", label: "In progress", icon: Clock3 },
   pending: { tone: "outline", label: "Pending", icon: Circle },
   overdue: { tone: "danger", label: "Overdue", icon: Circle },
 } as const;
@@ -71,7 +71,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
               </div>
               <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-surface-2 ring-1 ring-inset ring-line">
                 <div
-                  className={`h-full rounded-full ${project.status === "at_risk" ? "bg-danger" : "bg-brand"}`}
+                  className={`h-full rounded-full ${project.status === "at_risk" ? "bg-danger" : "bg-gradient-to-r from-brand to-accent"}`}
                   style={{ width: `${project.progress}%` }}
                 />
               </div>
@@ -82,7 +82,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 <dd className="mt-1 flex items-center gap-2 text-ink">
                   <UserRound className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
                   {project.ownerId ? (
-                    <Link href={`/employees/${project.ownerId}`} className="font-medium text-brand hover:underline">
+                    <Link href={`/employees/${project.ownerId}`} className="font-medium text-accent hover:text-lavender hover:underline">
                       {project.ownerName}
                     </Link>
                   ) : (
@@ -119,7 +119,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
                 return (
                   <li key={m.id} className="relative">
                     <span className="absolute -left-[1.78rem] top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-surface">
-                      <Icon className={`h-4 w-4 ${m.status === "done" ? "text-brand" : m.status === "overdue" ? "text-danger" : m.status === "in_progress" ? "text-navy-3" : "text-faint"}`} aria-hidden="true" />
+                      <Icon className={`h-4 w-4 ${m.status === "done" ? "text-success" : m.status === "overdue" ? "text-danger" : m.status === "in_progress" ? "text-progress" : "text-faint"}`} aria-hidden="true" />
                     </span>
                     <p className="text-sm font-medium text-ink">{m.name}</p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -139,7 +139,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           title="Linked tasks"
           description={`${openTasks.length} open of ${linked.length} tasks linked to this project.`}
           action={
-            <Link href="/tasks" className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">
+            <Link href="/tasks" className="inline-flex items-center gap-1.5 rounded text-xs font-semibold text-accent hover:text-lavender hover:underline">
               <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
               Open task board
             </Link>

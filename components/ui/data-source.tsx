@@ -6,22 +6,30 @@ import type { DataSource } from "@/lib/services/types";
  * Visible provenance label. `preview` must always be shown when sample data
  * is rendered in place of a backend response.
  */
-export function DataSourceBadge({ source, reason }: { source: DataSource; reason?: string }) {
+export function DataSourceBadge({
+  source,
+  reason,
+  compact = false,
+}: {
+  source: DataSource;
+  reason?: string;
+  compact?: boolean;
+}) {
   if (source === "live") {
     return (
       <span title="Loaded from the GritGrid backend in this request.">
-        <Badge tone="brand">
+        <Badge tone="success">
           <Radio className="h-3 w-3" aria-hidden="true" />
-          Live backend
+          {compact ? "Live" : "Live backend"}
         </Badge>
       </span>
     );
   }
   return (
     <span title={reason ?? "Backend endpoint not available; showing clearly-labelled preview data."}>
-      <Badge tone="warn">
+      <Badge tone="info">
         <FlaskConical className="h-3 w-3" aria-hidden="true" />
-        Preview data
+        {compact ? "Preview" : "Preview data"}
       </Badge>
     </span>
   );
@@ -44,8 +52,8 @@ export function PreviewNotice({
 }) {
   return (
     <div className={className}>
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-xl border border-warn/25 bg-warn-soft/60 px-4 py-3 text-xs leading-relaxed text-ink">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-warn">
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-xl border border-accent/25 bg-info-soft/60 px-4 py-3 text-xs leading-relaxed text-ink">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-lavender">
           <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
           Preview data
         </span>

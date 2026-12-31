@@ -16,6 +16,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatCard } from "@/components/ui/stat-card";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge, StatusDot } from "@/components/ui/badge";
+import { buttonClasses } from "@/components/ui/button";
 import { DataSourceBadge, PreviewNotice } from "@/components/ui/data-source";
 import { ChartCard } from "@/components/charts/chart-card";
 import {
@@ -33,6 +34,9 @@ import { formatNumber, formatPercent, formatRelative, titleCase } from "@/lib/ut
 export const metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
 
+const INLINE_LINK =
+  "inline-flex items-center gap-1 rounded text-xs font-semibold text-accent transition-colors hover:text-lavender hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
+
 export default async function OverviewPage() {
   const data = await getOverview();
   const { metrics, health } = data;
@@ -41,21 +45,20 @@ export default async function OverviewPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Company operations"
-        title="Overview"
-        description="One operating picture across workforce, attendance, customers, delivery, automation and governance."
-        badge={hasPreview ? <DataSourceBadge source="preview" reason={data.previewReasons[0]} /> : <DataSourceBadge source="live" />}
-        actions={
-          <Link
-            href="/system-health"
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-2"
-          >
-            <HeartPulse className="h-4 w-4 text-muted" aria-hidden="true" />
-            System health
-          </Link>
-        }
-      />
+      <section className="hero-surface relative overflow-hidden rounded-2xl border border-line p-5 shadow-card sm:p-6">
+        <PageHeader
+          eyebrow="Company operations"
+          title="Overview"
+          description="One operating picture across workforce, attendance, customers, delivery, automation and governance."
+          badge={hasPreview ? <DataSourceBadge source="preview" reason={data.previewReasons[0]} /> : <DataSourceBadge source="live" />}
+          actions={
+            <Link href="/system-health" className={buttonClasses("secondary", "md")}>
+              <HeartPulse className="h-4 w-4 text-accent" aria-hidden="true" />
+              System health
+            </Link>
+          }
+        />
+      </section>
 
       {hasPreview ? (
         <PreviewNotice
@@ -67,6 +70,7 @@ export default async function OverviewPage() {
 
       <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          href="/employees"
           label="Workforce"
           value={formatNumber(metrics.workforce.active)}
           hint={`active of ${metrics.workforce.total} · ${metrics.workforce.departments} departments · ${metrics.workforce.onLeave} on leave`}
@@ -74,6 +78,7 @@ export default async function OverviewPage() {
           tone="navy"
         />
         <StatCard
+          href="/attendance"
           label="Attendance today"
           value={formatPercent(metrics.attendance.presentPct, 1)}
           hint={`${metrics.attendance.present} present · ${metrics.attendance.late} late · ${metrics.attendance.absent} absent · ${metrics.attendance.leave} on leave`}
@@ -81,6 +86,7 @@ export default async function OverviewPage() {
           tone={metrics.attendance.presentPct >= 90 ? "brand" : "warn"}
         />
         <StatCard
+          href="/inquiries"
           label="Open inquiries"
           value={formatNumber(metrics.inquiries.open)}
           hint={`${metrics.inquiries.fresh} new awaiting triage`}
@@ -88,6 +94,7 @@ export default async function OverviewPage() {
           tone="brand"
         />
         <StatCard
+          href="/projects"
           label="Active projects"
           value={formatNumber(metrics.projects.active)}
           hint={`${metrics.projects.atRisk} at risk · ${metrics.projects.onHold} on hold · avg ${metrics.projects.avgProgress}% complete`}
@@ -95,6 +102,7 @@ export default async function OverviewPage() {
           tone={metrics.projects.atRisk > 0 ? "warn" : "brand"}
         />
         <StatCard
+          href="/tasks"
           label="Open tasks"
           value={formatNumber(metrics.tasks.open)}
           hint={`${metrics.tasks.overdue} overdue · ${metrics.tasks.done} completed`}
@@ -102,6 +110,7 @@ export default async function OverviewPage() {
           tone={metrics.tasks.overdue > 0 ? "warn" : "brand"}
         />
         <StatCard
+          href="/whatsapp"
           label="WhatsApp conversations"
           value={formatNumber(metrics.whatsapp.open)}
           hint={`open or pending · ${metrics.whatsapp.unread} unread · ${metrics.whatsapp.failed} failed sends`}
@@ -109,6 +118,7 @@ export default async function OverviewPage() {
           tone={metrics.whatsapp.failed > 0 ? "warn" : "brand"}
         />
         <StatCard
+          href="/approvals"
           label="Pending approvals"
           value={formatNumber(metrics.approvals.pending)}
           hint={`${metrics.approvals.highRisk} high risk awaiting decision`}
@@ -116,6 +126,7 @@ export default async function OverviewPage() {
           tone={metrics.approvals.highRisk > 0 ? "warn" : "brand"}
         />
         <StatCard
+          href="/system-health"
           label="Backend health"
           value={HEALTH_LABEL[health.status]}
           hint={
@@ -133,7 +144,7 @@ export default async function OverviewPage() {
           className="lg:col-span-2"
           title="Attendance rate trend"
           description="Share of the workforce present (including late and remote) across recent working days."
-          action={<Badge tone="outline">14-day window</Badge>}
+          action={<Badge tone="purple">14-day window</Badge>}
         >
           <AttendanceTrendChart data={data.charts.attendanceTrend} />
         </ChartCard>
@@ -176,8 +187,9 @@ export default async function OverviewPage() {
           title="AI agent outcomes"
           description="Recent run outcomes per agent. Cost data is only shown when the backend reports it."
           action={
-            <Link href="/ai-agents" className="text-xs font-semibold text-brand hover:underline">
+            <Link href="/ai-agents" className={INLINE_LINK}>
               View agents
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </Link>
           }
         >
@@ -188,7 +200,7 @@ export default async function OverviewPage() {
           <CardHeader
             title="Data provenance"
             description="Exactly which parts of this page come from the live backend."
-            action={<Badge tone={hasPreview ? "warn" : "brand"}>{hasPreview ? "Mixed" : "Live"}</Badge>}
+            action={<Badge tone={hasPreview ? "info" : "success"}>{hasPreview ? "Mixed" : "Live"}</Badge>}
           />
           <CardContent className="space-y-3">
             <ul className="space-y-2">
@@ -196,15 +208,15 @@ export default async function OverviewPage() {
                 <li key={p.label} className="flex items-center justify-between gap-3 text-sm">
                   <span className="text-muted">{p.label}</span>
                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink">
-                    <StatusDot tone={p.source === "live" ? "brand" : "warn"} />
+                    <StatusDot tone={p.source === "live" ? "success" : "info"} />
                     {p.source === "live" ? "Live" : "Preview"}
                   </span>
                 </li>
               ))}
             </ul>
             {health.reachable ? (
-              <p className="rounded-lg border border-brand/20 bg-brand-soft px-3 py-2 text-xs leading-relaxed text-ink">
-                Live check: <span className="font-mono">{health.endpoint}</span> responded HTTP {health.httpStatus} in {health.latencyMs} ms.
+              <p className="rounded-lg border border-success/25 bg-success-soft/60 px-3 py-2 text-xs leading-relaxed text-muted">
+                Live check: <span className="font-mono text-ink">{health.endpoint}</span> responded HTTP {health.httpStatus} in {health.latencyMs} ms.
               </p>
             ) : null}
           </CardContent>
@@ -217,7 +229,7 @@ export default async function OverviewPage() {
             title="Recent company activity"
             description="Latest actions across all modules."
             action={
-              <Link href="/company-activity" className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline">
+              <Link href="/company-activity" className={INLINE_LINK}>
                 View timeline <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </Link>
             }
@@ -228,7 +240,7 @@ export default async function OverviewPage() {
             ) : (
               <ul className="divide-y divide-line">
                 {data.activity.map((event) => (
-                  <li key={event.id} className="flex items-start gap-3 px-5 py-3.5">
+                  <li key={event.id} className="flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-elevated/40">
                     <span className="mt-1.5">
                       <StatusDot tone={ACTIVITY_STATUS_TONE[event.status]} />
                     </span>
@@ -259,7 +271,7 @@ export default async function OverviewPage() {
           <CardContent className="p-0">
             {data.attention.length === 0 ? (
               <div className="flex flex-col items-center px-5 py-10 text-center">
-                <Activity className="h-5 w-5 text-faint" aria-hidden="true" />
+                <Activity className="h-5 w-5 text-accent" aria-hidden="true" />
                 <p className="mt-3 text-sm font-medium text-ink">No open attention items</p>
                 <p className="mt-1 text-xs text-muted">Projects, tasks, messaging and health look clear.</p>
               </div>
@@ -267,23 +279,26 @@ export default async function OverviewPage() {
               <ul className="divide-y divide-line">
                 {data.attention.map((item) => (
                   <li key={item.id}>
-                    <Link href={item.href} className="flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-surface-2">
+                    <Link
+                      href={item.href}
+                      className="group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-elevated/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lavender"
+                    >
                       <span className="mt-1">
                         <CircleAlert
-                          className={`h-4 w-4 ${item.severity === "high" ? "text-danger" : item.severity === "medium" ? "text-warn" : "text-faint"}`}
+                          className={`h-4 w-4 ${item.severity === "high" ? "text-danger" : item.severity === "medium" ? "text-warn" : "text-accent"}`}
                           aria-hidden="true"
                         />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-medium text-ink">{item.title}</span>
-                          <Badge tone={item.severity === "high" ? "danger" : item.severity === "medium" ? "warn" : "neutral"}>
+                          <span className="text-sm font-medium text-ink transition-colors group-hover:text-lavender">{item.title}</span>
+                          <Badge tone={item.severity === "high" ? "danger" : item.severity === "medium" ? "warn" : "info"}>
                             {item.severity}
                           </Badge>
                         </span>
                         <span className="mt-0.5 block text-xs leading-relaxed text-muted">{item.detail}</span>
                       </span>
-                      <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-faint" aria-hidden="true" />
+                      <ArrowRight className="mt-1 h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-lavender" aria-hidden="true" />
                     </Link>
                   </li>
                 ))}

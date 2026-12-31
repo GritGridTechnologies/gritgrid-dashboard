@@ -2,10 +2,10 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTML
 import { cn, hashString } from "@/lib/utils";
 
 const AVATAR_TONES = [
-  "bg-navy text-on-navy",
-  "bg-brand-soft text-brand-strong",
-  "bg-warn-soft text-warn",
-  "bg-surface-2 text-muted ring-1 ring-inset ring-line",
+  "bg-brand/20 text-lavender ring-1 ring-inset ring-brand/30",
+  "bg-progress-soft text-progress ring-1 ring-inset ring-progress/25",
+  "bg-warn-soft text-warn ring-1 ring-inset ring-warn/25",
+  "bg-elevated text-muted ring-1 ring-inset ring-line",
 ];
 
 export function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
@@ -63,7 +63,7 @@ export function Field({
 }
 
 const CONTROL =
-  "w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink placeholder:text-faint shadow-[inset_0_1px_1px_rgba(15,27,45,0.03)] transition-colors focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:text-muted";
+  "w-full rounded-lg border border-line bg-surface-2 px-3 text-sm text-ink placeholder:text-faint transition-[border-color,box-shadow,background-color] hover:border-line-strong focus:border-accent focus:bg-elevated/70 focus:outline-none focus:ring-2 focus:ring-brand/35 disabled:cursor-not-allowed disabled:border-line/70 disabled:bg-surface-2/50 disabled:text-faint";
 
 export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(CONTROL, "h-9.5", className)} {...props} />;
@@ -75,7 +75,7 @@ export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTex
 
 export function Select({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select className={cn(CONTROL, "h-9.5 appearance-none bg-[length:16px] pr-8", className)} {...props}>
+    <select className={cn(CONTROL, "select-chevron h-9.5 cursor-pointer appearance-none pr-8", className)} {...props}>
       {children}
     </select>
   );
@@ -88,11 +88,14 @@ export function Checkbox({
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; description?: string }) {
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface px-3.5 py-3 transition-colors hover:bg-surface-2/60">
+    <label
+      htmlFor={id}
+      className="flex cursor-pointer items-start gap-3 rounded-lg border border-line bg-surface px-3.5 py-3 transition-colors hover:border-line-strong hover:bg-surface-2/70 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand/50"
+    >
       <input
         id={id}
         type="checkbox"
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-brand)]"
+        className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[var(--color-brand)]"
         {...props}
       />
       <span className="min-w-0">

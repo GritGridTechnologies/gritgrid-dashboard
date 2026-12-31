@@ -23,6 +23,7 @@ export type ShellData = {
   searchIsPreview: boolean;
   notifications: ShellNotification[];
   dataMode: "live" | "preview";
+  today: string;
 };
 
 export const getShellData = cache(async (): Promise<ShellData> => {
@@ -134,5 +135,12 @@ export const getShellData = cache(async (): Promise<ShellData> => {
     searchIsPreview: anyPreview,
     notifications: notifications.slice(0, 8),
     dataMode: anyPreview || !health.reachable ? "preview" : "live",
+    today: new Intl.DateTimeFormat("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    }).format(new Date()),
   };
 });

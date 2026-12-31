@@ -87,7 +87,9 @@ export function OrchestrationView({
                   type="button"
                   onClick={() => setSelectedId(run.id)}
                   aria-current={run.id === selectedId ? "true" : undefined}
-                  className={`w-full px-4 py-3 text-left transition-colors ${run.id === selectedId ? "bg-brand-soft" : "hover:bg-surface-2"}`}
+                  className={`w-full px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lavender ${
+                    run.id === selectedId ? "bg-brand/15 shadow-[inset_3px_0_0_var(--color-brand)]" : "hover:bg-elevated/50"
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="min-w-0">
@@ -191,13 +193,13 @@ export function OrchestrationView({
                         const Icon = STEP_ICONS[step.status];
                         const iconColor =
                           step.status === "success"
-                            ? "text-brand"
+                            ? "text-success"
                             : step.status === "failed"
                               ? "text-danger"
                               : step.status === "retrying"
                                 ? "text-warn"
                                 : step.status === "running"
-                                  ? "text-navy-3"
+                                  ? "text-progress"
                                   : "text-faint";
                         return (
                           <li key={step.id} className="relative rounded-lg border border-line bg-surface px-3.5 py-3">

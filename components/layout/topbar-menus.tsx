@@ -31,7 +31,7 @@ function MenuPanel({ children, align = "right" }: { children: ReactNode; align?:
   return (
     <div
       className={cn(
-        "absolute top-[calc(100%+8px)] z-50 w-80 overflow-hidden rounded-xl border border-line bg-surface shadow-xl animate-rise",
+        "absolute top-[calc(100%+8px)] z-50 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-line bg-surface shadow-pop animate-rise ring-1 ring-brand/10",
         align === "right" ? "right-0" : "left-0",
       )}
     >
@@ -53,13 +53,18 @@ export function NotificationsMenu({ notifications }: { notifications: ShellData[
         aria-expanded={open}
         aria-label={`Notifications${notifications.length ? `, ${notifications.length} items` : ""}`}
         onClick={() => setOpen((v) => !v)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+        className={cn(
+          "relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+          open
+            ? "border-brand/40 bg-elevated text-lavender"
+            : "border-line/80 bg-surface/60 text-muted hover:border-brand/40 hover:bg-elevated hover:text-lavender",
+        )}
       >
         <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
         {notifications.length > 0 ? (
           <span
             className={cn(
-              "absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[9px] font-semibold text-white",
+              "absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[9px] font-semibold text-canvas ring-2 ring-canvas",
               highCount > 0 ? "bg-danger" : "bg-warn",
             )}
             aria-hidden="true"
@@ -70,7 +75,7 @@ export function NotificationsMenu({ notifications }: { notifications: ShellData[
       </button>
       {open ? (
         <MenuPanel>
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <div className="flex items-center justify-between border-b border-line bg-surface-2/40 px-4 py-3">
             <p className="text-sm font-semibold text-ink">Needs attention</p>
             <Badge tone="neutral">{notifications.length}</Badge>
           </div>
@@ -83,9 +88,15 @@ export function NotificationsMenu({ notifications }: { notifications: ShellData[
                   <Link
                     href={n.href}
                     onClick={() => setOpen(false)}
-                    className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-surface-2"
+                    className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-elevated/60 focus-visible:outline-none focus-visible:bg-elevated/60"
                   >
-                    <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.tone === "danger" ? "bg-danger" : n.tone === "warn" ? "bg-warn" : "bg-brand")} aria-hidden="true" />
+                    <span
+                      className={cn(
+                        "mt-1.5 h-2 w-2 shrink-0 rounded-full",
+                        n.tone === "danger" ? "bg-danger" : n.tone === "warn" ? "bg-warn" : "bg-success",
+                      )}
+                      aria-hidden="true"
+                    />
                     <span className="min-w-0">
                       <span className="block text-sm font-medium text-ink">{n.title}</span>
                       <span className="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-muted">{n.detail}</span>
@@ -95,7 +106,7 @@ export function NotificationsMenu({ notifications }: { notifications: ShellData[
               ))}
             </ul>
           )}
-          <div className="border-t border-line bg-surface-2 px-4 py-2 text-[11px] text-faint">
+          <div className="border-t border-line bg-surface-2/50 px-4 py-2 text-[11px] text-faint">
             Derived from module data in this workspace
           </div>
         </MenuPanel>
@@ -116,26 +127,34 @@ export function ProfileMenu({ session }: { session: ShellData["session"] }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1.5 text-left transition-colors hover:bg-surface-2"
+        className={cn(
+          "flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+          open
+            ? "border-brand/40 bg-elevated"
+            : "border-line/80 bg-surface/60 hover:border-brand/40 hover:bg-elevated",
+        )}
       >
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy text-on-navy" aria-hidden="true">
+        <span
+          className="flex h-7 w-7 items-center justify-center rounded-full bg-brand/20 text-lavender ring-1 ring-inset ring-brand/35"
+          aria-hidden="true"
+        >
           {session.authenticated ? <UserRound className="h-4 w-4" /> : <Lock className="h-3.5 w-3.5" />}
         </span>
         <span className="hidden min-w-0 sm:block">
           <span className="block max-w-32 truncate text-xs font-semibold text-ink">{label}</span>
           <span className="block text-[10px] text-faint">{session.authenticated ? session.role : "Not signed in"}</span>
         </span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden="true" />
+        <ChevronDown className={cn("h-3.5 w-3.5 shrink-0 text-faint transition-transform", open && "rotate-180 text-lavender")} aria-hidden="true" />
       </button>
       {open ? (
         <MenuPanel>
-          <div className="border-b border-line px-4 py-3.5">
+          <div className="border-b border-line bg-surface-2/40 px-4 py-3.5">
             {session.authenticated ? (
               <>
                 <p className="text-sm font-semibold text-ink">{session.name}</p>
                 <p className="mt-0.5 truncate text-xs text-muted">{session.email}</p>
                 <div className="mt-2 flex items-center gap-2">
-                  <Badge tone="brand">{session.role}</Badge>
+                  <Badge tone="purple">{session.role}</Badge>
                   {session.title ? <span className="truncate text-xs text-faint">{session.title}</span> : null}
                 </div>
               </>
@@ -155,21 +174,21 @@ export function ProfileMenu({ session }: { session: ShellData["session"] }) {
             <Link
               href="/settings"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-2"
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:bg-elevated"
             >
-              <Settings className="h-4 w-4 text-muted" aria-hidden="true" />
+              <Settings className="h-4 w-4 text-accent" aria-hidden="true" />
               Workspace settings
             </Link>
             <Link
               href="/integrations"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-2"
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-ink transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:bg-elevated"
             >
-              <Lock className="h-4 w-4 text-muted" aria-hidden="true" />
+              <Lock className="h-4 w-4 text-accent" aria-hidden="true" />
               Connection status
             </Link>
           </div>
-          <div className="border-t border-line bg-surface-2 px-4 py-2.5 text-[11px] leading-relaxed text-faint">
+          <div className="border-t border-line bg-surface-2/50 px-4 py-2.5 text-[11px] leading-relaxed text-faint">
             Session verification is handled server-side by the GritGrid backend.
           </div>
         </MenuPanel>

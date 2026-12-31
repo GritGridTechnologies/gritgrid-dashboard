@@ -240,7 +240,7 @@ export function EmployeeDirectory({
             <>
               <Link
                 href={`/employees/${selected.id}`}
-                className="inline-flex h-8 items-center rounded-lg border border-line bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-2"
+                className="inline-flex h-8 items-center rounded-lg border border-brand/25 bg-elevated px-3 text-xs font-semibold text-lavender transition-colors hover:border-brand/50 hover:bg-navy-2"
               >
                 Full profile
               </Link>

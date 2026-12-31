@@ -5,11 +5,12 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "navy";
 type Size = "sm" | "md" | "icon";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-strong border-transparent",
-  secondary: "bg-surface text-ink border-line hover:bg-surface-2",
-  ghost: "bg-transparent text-muted border-transparent hover:bg-surface-2 hover:text-ink",
-  danger: "bg-danger text-white border-transparent hover:brightness-95",
-  navy: "bg-navy text-on-navy border-transparent hover:bg-navy-2",
+  primary:
+    "bg-brand text-on-brand border-transparent shadow-[0_10px_24px_-12px_rgba(149,101,245,0.9)] hover:bg-brand-hover hover:shadow-[0_12px_28px_-10px_rgba(149,101,245,0.85)]",
+  secondary: "bg-elevated text-lavender border-brand/25 hover:border-brand/50 hover:bg-navy-2 hover:text-lavender",
+  ghost: "bg-transparent text-muted border-transparent hover:bg-elevated hover:text-ink",
+  danger: "bg-danger-soft text-danger border-danger/35 hover:border-danger/60 hover:bg-danger/15",
+  navy: "bg-brand-soft text-lavender border-brand/30 hover:bg-brand/20",
 };
 
 const SIZES: Record<Size, string> = {
@@ -20,7 +21,7 @@ const SIZES: Record<Size, string> = {
 
 export function buttonClasses(variant: Variant = "secondary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex items-center justify-center rounded-lg border font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex shrink-0 items-center justify-center rounded-lg border font-semibold transition-[background-color,border-color,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:translate-y-px disabled:cursor-not-allowed disabled:opacity-45 disabled:active:translate-y-0",
     VARIANTS[variant],
     SIZES[size],
     className,

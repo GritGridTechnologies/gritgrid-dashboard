@@ -86,3 +86,13 @@ export function activeNavLabel(pathname: string): string {
     .sort((a, b) => b.href.length - a.href.length)[0];
   return match?.label ?? "GritGrid";
 }
+
+export function activeNavTrail(pathname: string): { section: string | null; label: string; href: string | null } {
+  if (pathname === "/") return { section: "Workspace", label: "Overview", href: "/" };
+  const match = NAV_ITEMS.filter((i) => i.href !== "/")
+    .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  if (!match) return { section: null, label: "GritGrid", href: null };
+  const section = NAV_SECTIONS.find((s) => s.items.some((i) => i.href === match.href))?.label ?? null;
+  return { section, label: match.label, href: match.href };
+}

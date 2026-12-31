@@ -63,7 +63,7 @@ export function WhatsAppWorkspace({
 
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="WhatsApp views" className="inline-flex rounded-lg border border-line bg-surface p-1">
+      <div role="tablist" aria-label="WhatsApp views" className="scroll-thin inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-line bg-surface p-1">
         {[
           { id: "conversations", label: "Conversations", icon: MessageCircle, count: conversations.length },
           { id: "templates", label: "Templates", icon: FileText, count: templates.length },
@@ -76,13 +76,13 @@ export function WhatsAppWorkspace({
             aria-selected={tab === id}
             onClick={() => setTab(id as typeof tab)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-              tab === id ? "bg-navy text-on-navy" : "text-muted hover:bg-surface-2 hover:text-ink",
+              "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+              tab === id ? "bg-brand/20 text-lavender ring-1 ring-inset ring-brand/30" : "text-muted hover:bg-elevated hover:text-ink",
             )}
           >
             <Icon className="h-3.5 w-3.5" aria-hidden="true" />
             {label}
-            <span className={cn("rounded px-1 font-mono text-[10px]", tab === id ? "bg-white/15" : "bg-surface-2")}>{count}</span>
+            <span className={cn("rounded px-1 font-mono text-[10px]", tab === id ? "bg-brand/25 text-lavender" : "bg-elevated text-muted")}>{count}</span>
           </button>
         ))}
       </div>
@@ -119,14 +119,14 @@ export function WhatsAppWorkspace({
                       onClick={() => setSelectedId(c.id)}
                       aria-current={c.id === selectedId ? "true" : undefined}
                       className={cn(
-                        "w-full px-4 py-3 text-left transition-colors",
-                        c.id === selectedId ? "bg-brand-soft" : "hover:bg-surface-2",
+                        "w-full px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lavender",
+                        c.id === selectedId ? "bg-brand/15 shadow-[inset_3px_0_0_var(--color-brand)]" : "hover:bg-elevated/50",
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-semibold text-ink">{c.contactName}</span>
                         {c.unread > 0 ? (
-                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 font-mono text-[10px] font-semibold text-white">
+                          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 font-mono text-[10px] font-semibold text-on-brand">
                             {c.unread}
                           </span>
                         ) : (
@@ -162,7 +162,7 @@ export function WhatsAppWorkspace({
                   </div>
                 </div>
 
-                <div className="scroll-thin flex-1 space-y-3 overflow-y-auto bg-surface-2/60 px-5 py-4">
+                <div className="scroll-thin flex-1 space-y-3 overflow-y-auto bg-canvas/45 px-5 py-4">
                   {thread.length === 0 ? (
                     <p className="py-8 text-center text-sm text-muted">No messages recorded for this conversation.</p>
                   ) : (
@@ -170,17 +170,19 @@ export function WhatsAppWorkspace({
                       <div key={m.id} className={cn("flex", m.direction === "outbound" ? "justify-end" : "justify-start")}>
                         <div
                           className={cn(
-                            "max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed shadow-sm",
-                            m.direction === "outbound" ? "bg-brand text-white" : "border border-line bg-surface text-ink",
+                            "max-w-[85%] rounded-xl px-3.5 py-2.5 text-sm leading-relaxed shadow-card",
+                            m.direction === "outbound"
+                              ? "bg-gradient-to-br from-brand to-brand-hover text-on-brand"
+                              : "border border-line bg-surface-2 text-ink",
                           )}
                         >
                           {m.templateName ? (
-                            <p className={cn("mb-1 font-mono text-[10px]", m.direction === "outbound" ? "text-white/75" : "text-faint")}>
+                            <p className={cn("mb-1 font-mono text-[10px]", m.direction === "outbound" ? "text-on-brand/80" : "text-faint")}>
                               template: {m.templateName}
                             </p>
                           ) : null}
                           <p>{m.body}</p>
-                          <div className={cn("mt-1.5 flex items-center justify-end gap-1.5 text-[10px]", m.direction === "outbound" ? "text-white/75" : "text-faint")}>
+                          <div className={cn("mt-1.5 flex items-center justify-end gap-1.5 text-[10px]", m.direction === "outbound" ? "text-on-brand/80" : "text-faint")}>
                             <span className="font-mono">{formatTime(m.timestamp)}</span>
                             <span className="inline-flex items-center gap-1">
                               {m.status === "failed" ? <AlertTriangle className="h-3 w-3" aria-hidden="true" /> : null}
@@ -358,7 +360,7 @@ function WhatsAppComposer({
               setClientError(null);
             }}
             aria-pressed={mode === "template"}
-            className={cn("rounded-md px-2.5 py-1 text-xs font-semibold", mode === "template" ? "bg-surface text-ink shadow-sm" : "text-muted")}
+            className={cn("rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender", mode === "template" ? "bg-elevated text-lavender ring-1 ring-inset ring-brand/30" : "text-muted hover:text-ink")}
           >
             Template
           </button>
@@ -370,7 +372,7 @@ function WhatsAppComposer({
               setClientError(null);
             }}
             aria-pressed={mode === "reply"}
-            className={cn("rounded-md px-2.5 py-1 text-xs font-semibold", mode === "reply" ? "bg-surface text-ink shadow-sm" : "text-muted")}
+            className={cn("rounded-md px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender", mode === "reply" ? "bg-elevated text-lavender ring-1 ring-inset ring-brand/30" : "text-muted hover:text-ink")}
           >
             Free-form reply
           </button>
