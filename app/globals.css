@@ -43,6 +43,22 @@
   --color-progress: #7aa7ff;
   --color-progress-soft: #1e2a47;
 
+  /* WhatsApp module (shared tokens) */
+  --color-wa-bg: #100d19;
+  --color-wa-sidebar: #151020;
+  --color-wa-chat: #1c1729;
+  --color-wa-panel: #211a30;
+  --color-wa-elevated: #2b2240;
+  --color-wa-accent: #a77bfa;
+  --color-wa-accent-strong: #c4a6ff;
+  --color-wa-text: #f6f2fc;
+  --color-wa-secondary: #a69bb8;
+  --color-wa-muted: #8d81a3;
+  --color-wa-border: #382c4d;
+  --color-wa-border-strong: #4b3c68;
+  --color-wa-incoming: #30283d;
+  --color-wa-outgoing: #6741a5;
+
   /* Elevation */
   --shadow-card: 0 1px 2px rgba(6, 4, 12, 0.45), 0 14px 34px -22px rgba(6, 4, 12, 0.9);
   --shadow-glow: 0 0 0 1px rgba(149, 101, 245, 0.22), 0 18px 40px -18px rgba(149, 101, 245, 0.5);
@@ -165,6 +181,15 @@
   .dot-grid {
     background-image: radial-gradient(rgba(210, 193, 255, 0.14) 1px, transparent 1px);
     background-size: 18px 18px;
+  }
+
+  .wa-chat-backdrop {
+    background-color: var(--color-wa-chat);
+    background-image:
+      radial-gradient(rgba(167, 123, 250, 0.075) 1px, transparent 1.2px),
+      radial-gradient(120% 85% at 50% 0%, rgba(103, 65, 165, 0.14), transparent 62%),
+      radial-gradient(90% 70% at 100% 100%, rgba(167, 123, 250, 0.06), transparent 60%);
+    background-size: 22px 22px, 100% 100%, 100% 100%;
   }
 
   .select-chevron {
