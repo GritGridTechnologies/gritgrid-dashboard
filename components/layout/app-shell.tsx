@@ -279,12 +279,12 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
                 {shell.today}
               </span>
               <span className="hidden sm:inline-flex">
-                <DataSourceBadge source={shell.dataMode} reason={previewReason} />
+                <DataSourceBadge source={shell.dataMode} state={shell.dataMode === "live" ? "live" : "preview"} reason={previewReason} />
               </span>
-              <span className="inline-flex sm:hidden">
-                <DataSourceBadge compact source={shell.dataMode} reason={previewReason} />
-              </span>
-              <NotificationsMenu notifications={shell.notifications} />
+              <div className="md:hidden">
+                <DataSourceBadge compact source={shell.dataMode} state={shell.dataMode === "live" ? "live" : "preview"} reason={previewReason} />
+              </div>
+              <NotificationsMenu notifications={shell.notifications} source={shell.notificationsSource} />
               <ProfileMenu session={shell.session} />
             </div>
           </div>

@@ -221,6 +221,7 @@ export function ChatComposer({
     fd.set("variables", JSON.stringify(mode === "template" ? vars.map((v) => v.trim()) : []));
     fd.set("message", mode === "reply" ? trimmed : "");
     fd.set("confirmed", "true");
+    fd.set("consent", "true");
 
     startTransition(async () => {
       const res = await sendWhatsAppMessage(null, fd);

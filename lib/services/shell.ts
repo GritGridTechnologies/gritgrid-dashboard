@@ -3,7 +3,9 @@ import { cache } from "react";
 import { getSession } from "@/lib/auth/session";
 import { getHealth } from "@/lib/services/health";
 import { getApprovals, getEmployees, getInquiries, getProjects, getTasks, getWorkflowRuns } from "@/lib/services/modules";
+import { getNotifications } from "@/lib/services/notifications";
 import { NAV_ITEMS } from "@/lib/nav";
+import type { ProvenanceState } from "@/lib/services/types";
 
 export type SearchEntry = { id: string; label: string; sublabel: string; href: string; group: string };
 
@@ -18,16 +20,18 @@ export type ShellNotification = {
 export type ShellData = {
   session:
     | { authenticated: true; name: string; email: string; role: string; title?: string }
-    | { authenticated: false; reason: string };
+    | { authenticated: false; reason: string; code: string };
   searchIndex: SearchEntry[];
   searchIsPreview: boolean;
   notifications: ShellNotification[];
+  notificationsSource: "live" | "preview";
+  notificationsState: ProvenanceState;
   dataMode: "live" | "preview";
   today: string;
 };
 
 export const getShellData = cache(async (): Promise<ShellData> => {
-  const [session, health, employees, projects, inquiries, tasks, approvals, runs] = await Promise.all([
+  const [session, health, employees, projects, inquiries, tasks, approvals, runs, backendNotifications] = await Promise.all([
     getSession(),
     getHealth(),
     getEmployees(),
@@ -36,6 +40,7 @@ export const getShellData = cache(async (): Promise<ShellData> => {
     getTasks(),
     getApprovals(),
     getWorkflowRuns(),
+    getNotifications(),
   ]);
 
   const searchIndex: SearchEntry[] = [
@@ -76,10 +81,10 @@ export const getShellData = cache(async (): Promise<ShellData> => {
     })),
   ];
 
-  const notifications: ShellNotification[] = [];
+  const derivedNotifications: ShellNotification[] = [];
 
   if (health.status !== "healthy") {
-    notifications.push({
+    derivedNotifications.push({
       id: "n_health",
       title: "Backend health needs attention",
       detail: health.message,
@@ -89,7 +94,7 @@ export const getShellData = cache(async (): Promise<ShellData> => {
   }
 
   for (const approval of approvals.data.filter((a) => a.status === "pending" && a.risk === "high")) {
-    notifications.push({
+    derivedNotifications.push({
       id: `n_${approval.id}`,
       title: `High-risk approval ${approval.ref}`,
       detail: approval.title,
@@ -99,7 +104,7 @@ export const getShellData = cache(async (): Promise<ShellData> => {
   }
 
   for (const run of runs.data.filter((r) => r.status === "failed")) {
-    notifications.push({
+    derivedNotifications.push({
       id: `n_${run.id}`,
       title: `Workflow failed: ${run.workflowName}`,
       detail: run.error ?? "Run failed without an error message.",
@@ -109,7 +114,7 @@ export const getShellData = cache(async (): Promise<ShellData> => {
   }
 
   for (const project of projects.data.filter((p) => p.status === "at_risk")) {
-    notifications.push({
+    derivedNotifications.push({
       id: `n_${project.id}`,
       title: `Project at risk: ${project.name}`,
       detail: `${project.progress}% complete · target date approaching`,
@@ -117,6 +122,11 @@ export const getShellData = cache(async (): Promise<ShellData> => {
       tone: "warn",
     });
   }
+
+  const notifications: ShellNotification[] =
+    backendNotifications.source === "live"
+      ? backendNotifications.data.map((n) => ({ id: n.id, title: n.title, detail: n.detail, href: n.href, tone: n.tone }))
+      : derivedNotifications;
 
   const anyPreview = [employees, projects, inquiries, tasks, approvals, runs].some((s) => s.source === "preview");
 
@@ -130,10 +140,12 @@ export const getShellData = cache(async (): Promise<ShellData> => {
             role: session.viewer.role,
             title: session.viewer.title,
           }
-        : { authenticated: false, reason: session.reason },
+        : { authenticated: false, reason: session.reason, code: session.code },
     searchIndex,
     searchIsPreview: anyPreview,
     notifications: notifications.slice(0, 8),
+    notificationsSource: backendNotifications.source,
+    notificationsState: backendNotifications.state,
     dataMode: anyPreview || !health.reachable ? "preview" : "live",
     today: new Intl.DateTimeFormat("en-GB", {
       weekday: "short",

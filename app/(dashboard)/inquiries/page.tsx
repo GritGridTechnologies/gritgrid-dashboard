@@ -20,7 +20,7 @@ export default async function InquiriesPage() {
   const highPriority = open.filter((i) => i.priority === "high");
   const resolved = data.filter((i) => i.status === "resolved" || i.status === "closed");
 
-  const canWrite = session.status === "authenticated" && can(session.viewer.role, "inquiries:write");
+  const canWrite = session.status === "authenticated" && can(session.viewer.role, "inquiries:manage");
   const permissionMessage =
     session.status === "authenticated"
       ? `Your role (${session.viewer.role}) does not include "Update inquiries".`
@@ -32,10 +32,10 @@ export default async function InquiriesPage() {
         eyebrow="Customers"
         title="Inquiries"
         description="Inbound demand from every source with assignment, status and notes workflows."
-        badge={<DataSourceBadge source={inquiries.source} reason={inquiries.reason} />}
+        badge={<DataSourceBadge source={inquiries.source} state={inquiries.state} reason={inquiries.reason} />}
       />
-      {inquiries.source === "preview" ? (
-        <PreviewNotice reason={inquiries.reason} endpoint={ENDPOINTS.inquiries} checkedAt={inquiries.checkedAt} />
+      {inquiries.source === "preview" || inquiries.warning ? (
+        <PreviewNotice reason={inquiries.reason} state={inquiries.state} warning={inquiries.warning} endpoint={ENDPOINTS.inquiries} checkedAt={inquiries.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

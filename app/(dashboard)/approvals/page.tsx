@@ -31,10 +31,10 @@ export default async function ApprovalsPage() {
         eyebrow="Governance"
         title="Approvals"
         description="Human approval queue for sensitive operations — customer messaging, access changes, workflow actions, project changes and security configuration."
-        badge={<DataSourceBadge source={approvals.source} reason={approvals.reason} />}
+        badge={<DataSourceBadge source={approvals.source} state={approvals.state} reason={approvals.reason} />}
       />
-      {approvals.source === "preview" ? (
-        <PreviewNotice reason={approvals.reason} endpoint={ENDPOINTS.approvals} checkedAt={approvals.checkedAt} />
+      {approvals.source === "preview" || approvals.warning ? (
+        <PreviewNotice reason={approvals.reason} state={approvals.state} warning={approvals.warning} endpoint={ENDPOINTS.approvals} checkedAt={approvals.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

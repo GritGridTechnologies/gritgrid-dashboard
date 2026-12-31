@@ -15,7 +15,7 @@ export default async function EmployeesPage() {
   const [employees, session] = await Promise.all([getEmployees(), getSession()]);
   const data = employees.data;
   const departments = [...new Set(data.map((e) => e.department))].sort();
-  const canManage = session.status === "authenticated" && can(session.viewer.role, "employees:write");
+  const canManage = session.status === "authenticated" && can(session.viewer.role, "employees:manage");
   const permissionMessage =
     session.status === "authenticated"
       ? `Your role (${session.viewer.role}) does not include "Manage employees". Ask an administrator for access.`
@@ -27,10 +27,10 @@ export default async function EmployeesPage() {
         eyebrow="People"
         title="Employees"
         description="Company directory with roles, departments, employment status and profile records."
-        badge={<DataSourceBadge source={employees.source} reason={employees.reason} />}
+        badge={<DataSourceBadge source={employees.source} state={employees.state} reason={employees.reason} />}
       />
-      {employees.source === "preview" ? (
-        <PreviewNotice reason={employees.reason} endpoint={ENDPOINTS.employees} checkedAt={employees.checkedAt} />
+      {employees.source === "preview" || employees.warning ? (
+        <PreviewNotice reason={employees.reason} state={employees.state} warning={employees.warning} endpoint={ENDPOINTS.employees} checkedAt={employees.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

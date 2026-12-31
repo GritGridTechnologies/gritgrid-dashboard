@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { authorize } from "@/lib/auth/guards";
+import { actorOf, authorize } from "@/lib/auth/guards";
 import { backendRequest } from "@/lib/backend/client";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
-import { recordAuditAttempt } from "@/lib/audit/store";
+import { writeAudit } from "@/lib/audit/store";
 import { backendFailureResult, dateOnlySchema, idSchema, validationError } from "@/lib/actions/schemas";
 import type { FormState } from "@/lib/actions/types";
 
@@ -23,14 +23,24 @@ const taskUpdateSchema = z.object({
 });
 
 export async function updateTask(_prev: FormState, formData: FormData): Promise<FormState> {
+  const requestId = crypto.randomUUID();
   const entity = String(formData.get("taskId") ?? "").trim() || "unknown";
 
-  const auth = await authorize("tasks:write");
+  const auth = await authorize("tasks:manage");
   if (!auth.ok) {
-    recordAuditAttempt({ actor: null, action: "task.update", module: "Tasks", entity, outcome: "blocked", detail: auth.result.message });
+    await writeAudit({
+      actor: null,
+      action: "task.update",
+      module: "Tasks",
+      entityType: "task",
+      entityId: entity,
+      result: "blocked",
+      detail: auth.result.message,
+      requestId,
+    });
     return auth.result;
   }
-  const actor = { id: auth.viewer.id, name: auth.viewer.name, role: auth.viewer.role };
+  const actor = actorOf(auth.viewer);
 
   const parsed = taskUpdateSchema.safeParse({
     taskId: String(formData.get("taskId") ?? "").trim(),
@@ -40,13 +50,15 @@ export async function updateTask(_prev: FormState, formData: FormData): Promise<
     dueDate: String(formData.get("dueDate") ?? "").trim(),
   });
   if (!parsed.success) {
-    recordAuditAttempt({
+    await writeAudit({
       actor,
       action: "task.update",
       module: "Tasks",
-      entity,
-      outcome: "failed",
+      entityType: "task",
+      entityId: entity,
+      result: "failed",
       detail: "Task update rejected by server-side validation.",
+      requestId,
     });
     return validationError(parsed.error);
   }
@@ -55,31 +67,38 @@ export async function updateTask(_prev: FormState, formData: FormData): Promise<
   const res = await backendRequest(`${ENDPOINTS.tasks}/${encodeURIComponent(taskId)}`, {
     method: "PATCH",
     body: { status, priority, assigneeId: assigneeId || null, dueDate },
+    requestId,
+    idempotencyKey: requestId,
+    retries: 0,
   });
 
   if (!res.ok) {
     const result = backendFailureResult(res);
-    recordAuditAttempt({
+    await writeAudit({
       actor,
       action: "task.update",
       module: "Tasks",
-      entity: taskId,
-      outcome: !result.ok && result.code === "not_configured" ? "blocked" : "failed",
-      detail: result.message,
-      metadata: { status, priority, dueDate },
+      entityType: "task",
+      entityId: taskId,
+      result: res.error.code === "not_configured" || res.error.code === "not_found" || res.error.code === "not_implemented" ? "blocked" : "failed",
+      detail: !result.ok ? result.message : "Backend rejected the task update.",
+      metadata: { status, priority, dueDate, backendCode: res.error.code },
+      requestId,
     });
     return result;
   }
 
-  const audit = recordAuditAttempt({
+  const audit = await writeAudit({
     actor,
     action: "task.update",
     module: "Tasks",
-    entity: taskId,
-    outcome: "completed",
+    entityType: "task",
+    entityId: taskId,
+    result: "success",
     detail: "Task updated through the backend.",
     metadata: { status, priority, dueDate, assigneeId: assigneeId || null },
+    requestId,
   });
   revalidatePath("/tasks");
-  return { ok: true, data: { auditId: audit.id }, message: "Task updated." };
+  return { ok: true, data: { auditId: audit.id, auditPersisted: audit.persistence === "backend" }, message: "Task updated." };
 }

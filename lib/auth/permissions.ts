@@ -1,56 +1,135 @@
 export type Role = "admin" | "operations" | "viewer";
 
 export type Capability =
-  | "employees:write"
+  | "dashboard:view"
+  | "employees:view"
+  | "employees:manage"
+  | "attendance:view"
+  | "inquiries:view"
+  | "inquiries:manage"
+  | "inquiries:assign"
+  | "projects:view"
+  | "projects:manage"
+  | "tasks:view"
+  | "tasks:manage"
+  | "orchestration:view"
+  | "orchestration:manage"
+  | "agents:view"
+  | "agents:manage"
+  | "whatsapp:view"
   | "whatsapp:send"
-  | "inquiries:write"
-  | "projects:write"
-  | "tasks:write"
-  | "orchestration:operate"
+  | "whatsapp:templates:manage"
+  | "approvals:view"
   | "approvals:decide"
-  | "settings:write"
-  | "audit:read";
+  | "audit:view"
+  | "integrations:view"
+  | "integrations:manage"
+  | "system:health:view"
+  | "settings:manage"
+  | "notifications:view";
 
-export const ROLE_CAPABILITIES: Record<Role, Capability[]> = {
+const VIEW_CAPABILITIES: Capability[] = [
+  "dashboard:view",
+  "employees:view",
+  "attendance:view",
+  "inquiries:view",
+  "projects:view",
+  "tasks:view",
+  "orchestration:view",
+  "agents:view",
+  "whatsapp:view",
+  "approvals:view",
+  "integrations:view",
+  "system:health:view",
+  "notifications:view",
+];
+
+export const ROLE_CAPABILITIES: Record<Role, readonly Capability[]> = {
   admin: [
-    "employees:write",
+    ...VIEW_CAPABILITIES,
+    "employees:manage",
+    "inquiries:manage",
+    "inquiries:assign",
+    "projects:manage",
+    "tasks:manage",
+    "orchestration:manage",
+    "agents:manage",
     "whatsapp:send",
-    "inquiries:write",
-    "projects:write",
-    "tasks:write",
-    "orchestration:operate",
+    "whatsapp:templates:manage",
     "approvals:decide",
-    "settings:write",
-    "audit:read",
+    "audit:view",
+    "integrations:manage",
+    "settings:manage",
   ],
   operations: [
+    ...VIEW_CAPABILITIES,
+    "inquiries:manage",
+    "inquiries:assign",
+    "projects:manage",
+    "tasks:manage",
+    "orchestration:manage",
     "whatsapp:send",
-    "inquiries:write",
-    "projects:write",
-    "tasks:write",
-    "orchestration:operate",
+    "whatsapp:templates:manage",
     "approvals:decide",
-    "audit:read",
+    "audit:view",
   ],
-  viewer: [],
+  viewer: [...VIEW_CAPABILITIES],
 };
 
 export const CAPABILITY_LABELS: Record<Capability, string> = {
-  "employees:write": "Manage employees",
+  "dashboard:view": "View dashboard",
+  "employees:view": "View employees",
+  "employees:manage": "Manage employees",
+  "attendance:view": "View attendance",
+  "inquiries:view": "View inquiries",
+  "inquiries:manage": "Update inquiries",
+  "inquiries:assign": "Assign inquiries",
+  "projects:view": "View projects",
+  "projects:manage": "Manage projects",
+  "tasks:view": "View tasks",
+  "tasks:manage": "Manage tasks",
+  "orchestration:view": "View orchestration",
+  "orchestration:manage": "Operate workflows",
+  "agents:view": "View AI agents",
+  "agents:manage": "Manage AI agents",
+  "whatsapp:view": "View WhatsApp",
   "whatsapp:send": "Send WhatsApp messages",
-  "inquiries:write": "Update inquiries",
-  "projects:write": "Manage projects",
-  "tasks:write": "Manage tasks",
-  "orchestration:operate": "Operate workflows",
+  "whatsapp:templates:manage": "Manage WhatsApp templates",
+  "approvals:view": "View approvals",
   "approvals:decide": "Decide approvals",
-  "settings:write": "Change settings",
-  "audit:read": "View audit logs",
+  "audit:view": "View audit logs",
+  "integrations:view": "View integrations",
+  "integrations:manage": "Manage integrations",
+  "system:health:view": "View system health",
+  "settings:manage": "Change settings",
+  "notifications:view": "View notifications",
 };
 
+/** Fail closed: unknown roles and unknown capabilities return false. */
 export function can(role: Role, capability: Capability): boolean {
-  return ROLE_CAPABILITIES[role]?.includes(capability) ?? false;
+  const list = ROLE_CAPABILITIES[role];
+  return Array.isArray(list) ? list.includes(capability) : false;
+}
+
+export function canAny(role: Role, capabilities: readonly Capability[]): boolean {
+  return capabilities.some((capability) => can(role, capability));
+}
+
+export function capabilitiesFor(role: Role): readonly Capability[] {
+  return ROLE_CAPABILITIES[role] ?? [];
 }
 
 export function isRole(value: unknown): value is Role {
   return value === "admin" || value === "operations" || value === "viewer";
 }
+
+export const CAPABILITY_GROUPS: { label: string; capabilities: Capability[] }[] = [
+  { label: "Dashboard & notifications", capabilities: ["dashboard:view", "notifications:view"] },
+  { label: "Employees & attendance", capabilities: ["employees:view", "employees:manage", "attendance:view"] },
+  { label: "Inquiries", capabilities: ["inquiries:view", "inquiries:manage", "inquiries:assign"] },
+  { label: "Projects & tasks", capabilities: ["projects:view", "projects:manage", "tasks:view", "tasks:manage"] },
+  { label: "Orchestration & agents", capabilities: ["orchestration:view", "orchestration:manage", "agents:view", "agents:manage"] },
+  { label: "WhatsApp", capabilities: ["whatsapp:view", "whatsapp:send", "whatsapp:templates:manage"] },
+  { label: "Approvals & audit", capabilities: ["approvals:view", "approvals:decide", "audit:view"] },
+  { label: "Integrations, health & settings", capabilities: ["integrations:view", "integrations:manage", "system:health:view", "settings:manage"] },
+];

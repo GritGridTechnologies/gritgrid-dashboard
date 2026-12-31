@@ -40,7 +40,13 @@ function MenuPanel({ children, align = "right" }: { children: ReactNode; align?:
   );
 }
 
-export function NotificationsMenu({ notifications }: { notifications: ShellData["notifications"] }) {
+export function NotificationsMenu({
+  notifications,
+  source = "preview",
+}: {
+  notifications: ShellData["notifications"];
+  source?: ShellData["notificationsSource"];
+}) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
   const highCount = notifications.filter((n) => n.tone === "danger").length;
@@ -107,7 +113,7 @@ export function NotificationsMenu({ notifications }: { notifications: ShellData[
             </ul>
           )}
           <div className="border-t border-line bg-surface-2/50 px-4 py-2 text-[11px] text-faint">
-            Derived from module data in this workspace
+            {source === "live" ? "From the backend notifications endpoint" : "Derived from module data — preview while endpoints are not connected"}
           </div>
         </MenuPanel>
       ) : null}

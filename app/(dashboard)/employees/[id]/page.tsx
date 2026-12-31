@@ -37,7 +37,7 @@ export default async function EmployeeDetailPage({ params }: { params: Promise<{
   if (!employee) notFound();
 
   const departments = [...new Set(employees.data.map((e) => e.department))].sort();
-  const canManage = session.status === "authenticated" && can(session.viewer.role, "employees:write");
+  const canManage = session.status === "authenticated" && can(session.viewer.role, "employees:manage");
   const permissionMessage =
     session.status === "authenticated"
       ? `Your role (${session.viewer.role}) does not include "Manage employees".`
@@ -61,7 +61,7 @@ export default async function EmployeeDetailPage({ params }: { params: Promise<{
         title={employee.name}
         eyebrow={employee.department}
         description={`${employee.role} · ${employee.location}`}
-        badge={<DataSourceBadge source={employees.source} reason={employees.reason} />}
+        badge={<DataSourceBadge source={employees.source} state={employees.state} reason={employees.reason} />}
         actions={
           <EmployeeEditButton
             employee={employee}
@@ -72,8 +72,8 @@ export default async function EmployeeDetailPage({ params }: { params: Promise<{
         }
       />
 
-      {employees.source === "preview" ? (
-        <PreviewNotice reason={employees.reason} endpoint={ENDPOINTS.employees} checkedAt={employees.checkedAt} />
+      {employees.source === "preview" || employees.warning ? (
+        <PreviewNotice reason={employees.reason} state={employees.state} warning={employees.warning} endpoint={ENDPOINTS.employees} checkedAt={employees.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">

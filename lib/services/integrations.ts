@@ -1,7 +1,10 @@
 import "server-only";
 import { cache } from "react";
+import { ENDPOINTS } from "@/lib/backend/endpoints";
 import type { Integration, IntegrationStatus } from "@/lib/domain/types";
+import { getSession } from "@/lib/auth/session";
 import { getHealth } from "@/lib/services/health";
+import { getWhatsAppConversations } from "@/lib/services/modules";
 import { liveResult, type Sourced } from "@/lib/services/types";
 
 function envPresent(names: string[]): string[] {
@@ -14,12 +17,13 @@ function integrationStatusFromEnv(names: string[]): IntegrationStatus {
 
 /**
  * Integration status is derived from real server-side signals only:
- * the live backend health probe and presence of named server environment
- * variables. No secret values are read into the response or UI.
+ * the live backend health probe, the live session check, the availability
+ * state of WhatsApp module endpoints, and presence of named server
+ * environment variables. No secret values are read into the response or UI.
  */
 export const getIntegrations = cache(async (): Promise<Sourced<Integration[]>> => {
   const checkedAt = new Date().toISOString();
-  const health = await getHealth();
+  const [health, session, conversations] = await Promise.all([getHealth(), getSession(), getWhatsAppConversations()]);
 
   const backendStatus: IntegrationStatus = !health.configured
     ? "not_configured"
@@ -28,6 +32,34 @@ export const getIntegrations = cache(async (): Promise<Sourced<Integration[]>> =
         ? "connected"
         : "degraded"
       : "error";
+
+  const authStatus: IntegrationStatus =
+    session.status === "authenticated"
+      ? "connected"
+      : session.code === "auth_unavailable" || session.code === "no_session_cookie"
+        ? "not_configured"
+        : session.code === "invalid_session"
+          ? "degraded"
+          : "error";
+
+  const authDetail =
+    session.status === "authenticated"
+      ? `Session verified via GET ${ENDPOINTS.session} as ${session.viewer.name} (${session.viewer.role}).`
+      : `${session.reason} Write actions stay locked until a verified session exists.`;
+
+  const whatsappStatus: IntegrationStatus =
+    conversations.state === "live"
+      ? "connected"
+      : conversations.state === "forbidden" || conversations.state === "unauthenticated"
+        ? "degraded"
+        : conversations.state === "error"
+          ? "error"
+          : "not_configured";
+
+  const whatsappDetail =
+    conversations.state === "live"
+      ? "WhatsApp module endpoints answered with valid data. Sending still requires session, capability, template/session policy, explicit confirmation and audit."
+      : `WhatsApp module endpoints are not connected (${conversations.reason ?? "unavailable"}). Sending is locked and preview data is shown. Credentials stay on the backend.`;
 
   const gatewayEnv = ["AI_GATEWAY_API_KEY", "VERCEL_OIDC_TOKEN"];
   const gatewayStatus = integrationStatusFromEnv(gatewayEnv);
@@ -44,32 +76,45 @@ export const getIntegrations = cache(async (): Promise<Sourced<Integration[]>> =
       lastCheckedAt: health.checkedAt,
       lastSyncAt: null,
       requiredEnvNames: ["GRITGRID_API_BASE_URL"],
-      guidance: "Server-only base URL of the GritGrid backend. Module screens show preview data until their endpoints exist on this service.",
+      guidance:
+        "Server-only base URL of the GritGrid backend. Module screens show preview data until their endpoints exist on this service.",
     },
     {
       id: "auth",
       name: "Operator authentication",
       category: "Identity",
-      status: "not_configured",
-      detail:
-        "GET /auth/me is not available on the backend, so operator sign-in cannot be verified. Write actions stay locked until it is.",
+      status: authStatus,
+      detail: authDetail,
       lastCheckedAt: checkedAt,
       lastSyncAt: null,
       requiredEnvNames: ["GRITGRID_API_BASE_URL"],
-      guidance: "Backend must expose GET /auth/me returning the verified session user and role, and set a session cookie for this domain.",
+      guidance:
+        "Backend must expose GET /auth/me returning the verified session user and role, and set an HttpOnly, Secure session cookie for this domain.",
     },
     {
       id: "whatsapp",
       name: "WhatsApp Cloud API",
       category: "Customer messaging",
-      status: integrationStatusFromEnv(["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID"]),
+      status: whatsappStatus,
+      detail: whatsappDetail,
+      lastCheckedAt: conversations.checkedAt,
+      lastSyncAt: null,
+      requiredEnvNames: ["GRITGRID_API_BASE_URL"],
+      guidance:
+        "Meta Cloud API credentials belong on the backend only. The dashboard verifies GET /api/whatsapp/conversations before enabling POST /api/whatsapp/messages and never handles Meta tokens.",
+    },
+    {
+      id: "audit",
+      name: "Audit log storage",
+      category: "Governance",
+      status: "not_configured",
       detail:
-        "Sending is proxied through the backend; the dashboard never receives Meta credentials. Outbound send is disabled until the backend endpoint and credentials are configured.",
+        "Durable audit persistence requires the backend GET/POST /api/audit-logs endpoints, which are not connected yet. Sensitive attempts are written to redacted structured server logs only and marked log-only.",
       lastCheckedAt: checkedAt,
       lastSyncAt: null,
-      requiredEnvNames: ["WHATSAPP_ACCESS_TOKEN", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_VERIFY_TOKEN"],
+      requiredEnvNames: ["GRITGRID_API_BASE_URL"],
       guidance:
-        "Set the Meta Cloud API credentials on the backend only. The dashboard calls POST /api/whatsapp/messages server-side and never handles tokens in the browser.",
+        "Expose an append-only audit store at /api/audit-logs (GET list, POST append) accepting the dashboard audit event contract.",
     },
     {
       id: "supabase",

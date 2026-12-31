@@ -9,6 +9,7 @@ import {
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
+import { aggregateProvenance } from "@/lib/services/provenance";
 
 export const metadata = { title: "WhatsApp" };
 export const dynamic = "force-dynamic";
@@ -23,7 +24,8 @@ export default async function WhatsAppPage() {
   ]);
 
   const sources = [conversations, messages, templates];
-  const source = sources.some((s) => s.source === "preview") ? "preview" : "live";
+  const aggregateState = aggregateProvenance(sources.map((s) => s.state));
+  const source = aggregateState === "live" ? "live" : "preview";
   const previewReason = sources.find((s) => s.source === "preview")?.reason;
   const checkedAt = conversations.checkedAt;
 
@@ -43,7 +45,7 @@ export default async function WhatsAppPage() {
             /
           </span>
           <h1 className="text-[22px] font-semibold leading-tight tracking-[-0.02em] text-ink">WhatsApp</h1>
-          <DataSourceBadge source={source} reason={previewReason} />
+          <DataSourceBadge source={source} state={aggregateState} reason={previewReason} />
         </div>
         <p className="hidden min-w-0 flex-1 truncate text-right text-xs text-muted lg:block">
           Conversation workspace for the WhatsApp Cloud API. Outbound sends are validated, previewed, explicitly confirmed and
@@ -55,6 +57,7 @@ export default async function WhatsAppPage() {
         <PreviewNotice
           className="hidden shrink-0 xl:block"
           reason={previewReason}
+          state={aggregateState}
           endpoint={`${ENDPOINTS.whatsappConversations} · ${ENDPOINTS.whatsappMessages} · ${ENDPOINTS.whatsappTemplates}`}
           checkedAt={checkedAt}
         />

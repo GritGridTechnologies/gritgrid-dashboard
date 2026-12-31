@@ -2,12 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { authorize } from "@/lib/auth/guards";
+import { actorOf, authorize } from "@/lib/auth/guards";
 import { backendRequest } from "@/lib/backend/client";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
-import { recordAuditAttempt } from "@/lib/audit/store";
+import { writeAudit } from "@/lib/audit/store";
 import { backendFailureResult, emailSchema, validationError } from "@/lib/actions/schemas";
-import { redactValue } from "@/lib/security/redact";
 import type { FormState } from "@/lib/actions/types";
 
 const checkbox = z.preprocess((v) => v === "on" || v === "true", z.boolean());
@@ -40,14 +39,24 @@ const securitySchema = z.object({
 });
 
 export async function updateSettings(_prev: FormState, formData: FormData): Promise<FormState> {
+  const requestId = crypto.randomUUID();
   const section = String(formData.get("section") ?? "");
 
-  const auth = await authorize("settings:write");
+  const auth = await authorize("settings:manage");
   if (!auth.ok) {
-    recordAuditAttempt({ actor: null, action: "settings.update", module: "Settings", entity: section || "unknown", outcome: "blocked", detail: auth.result.message });
+    await writeAudit({
+      actor: null,
+      action: "settings.update",
+      module: "Settings",
+      entityType: "settings_section",
+      entityId: section || "unknown",
+      result: "blocked",
+      detail: auth.result.message,
+      requestId,
+    });
     return auth.result;
   }
-  const actor = { id: auth.viewer.id, name: auth.viewer.name, role: auth.viewer.role };
+  const actor = actorOf(auth.viewer);
 
   let values: Record<string, unknown>;
   if (section === "company") {
@@ -69,31 +78,42 @@ export async function updateSettings(_prev: FormState, formData: FormData): Prom
   const res = await backendRequest(ENDPOINTS.settings, {
     method: "PATCH",
     body: { section, values },
+    requestId,
+    idempotencyKey: requestId,
+    retries: 0,
   });
 
   if (!res.ok) {
     const result = backendFailureResult(res);
-    recordAuditAttempt({
+    await writeAudit({
       actor,
       action: `settings.${section}.update`,
       module: "Settings",
-      entity: section,
-      outcome: !result.ok && result.code === "not_configured" ? "blocked" : "failed",
-      detail: result.message,
-      metadata: { section },
+      entityType: "settings_section",
+      entityId: section,
+      result: res.error.code === "not_configured" || res.error.code === "not_found" || res.error.code === "not_implemented" ? "blocked" : "failed",
+      detail: !result.ok ? result.message : "Backend rejected the settings change.",
+      metadata: { section, backendCode: res.error.code },
+      requestId,
     });
     return result;
   }
 
-  const audit = recordAuditAttempt({
+  const audit = await writeAudit({
     actor,
     action: `settings.${section}.update`,
     module: "Settings",
-    entity: section,
-    outcome: "completed",
+    entityType: "settings_section",
+    entityId: section,
+    result: "success",
     detail: `Settings section "${section}" updated.`,
-    metadata: redactValue({ section, changedKeys: Object.keys(values) }) as Record<string, unknown>,
+    metadata: { section, changedKeys: Object.keys(values) },
+    requestId,
   });
   revalidatePath("/settings");
-  return { ok: true, data: { auditId: audit.id }, message: "Settings saved." };
+  return {
+    ok: true,
+    data: { auditId: audit.id, auditPersisted: audit.persistence === "backend" },
+    message: "Settings saved.",
+  };
 }

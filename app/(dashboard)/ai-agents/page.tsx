@@ -30,10 +30,10 @@ export default async function AiAgentsPage() {
         eyebrow="Delivery"
         title="AI Agents"
         description="Inventory of agents with status, capabilities, recent runs and reported metrics. Cost is shown only when the backend reports it."
-        badge={<DataSourceBadge source={agents.source} reason={agents.reason} />}
+        badge={<DataSourceBadge source={agents.source} state={agents.state} reason={agents.reason} />}
       />
-      {agents.source === "preview" ? (
-        <PreviewNotice reason={agents.reason} endpoint={ENDPOINTS.agents} checkedAt={agents.checkedAt} />
+      {agents.source === "preview" || agents.warning ? (
+        <PreviewNotice reason={agents.reason} state={agents.state} warning={agents.warning} endpoint={ENDPOINTS.agents} checkedAt={agents.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

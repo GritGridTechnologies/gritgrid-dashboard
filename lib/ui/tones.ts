@@ -125,6 +125,7 @@ export const AUDIT_RESULT_TONE: Record<AuditResult, BadgeTone> = {
   denied: "warn",
   blocked: "warn",
   failed: "danger",
+  attempted: "info",
 };
 
 export const ACTIVITY_STATUS_TONE: Record<ActivityStatus, BadgeTone> = {

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { BackendResult } from "@/lib/backend/client";
-import { actionError, type ActionResult } from "@/lib/auth/guards";
+import { actionError } from "@/lib/actions/errors";
+import type { ActionResult } from "@/lib/actions/types";
 
 export const idSchema = z
   .string()
@@ -48,6 +49,7 @@ export function backendFailureResult(res: Extract<BackendResult<unknown>, { ok: 
   switch (res.error.code) {
     case "not_configured":
     case "not_found":
+    case "not_implemented":
       return actionError(
         "not_configured",
         "This action requires a backend endpoint that is not available yet. Nothing was sent or changed.",
@@ -60,6 +62,10 @@ export function backendFailureResult(res: Extract<BackendResult<unknown>, { ok: 
       return actionError("validation", "The backend rejected the submitted values. Nothing was changed.");
     case "timeout":
       return actionError("backend_unavailable", "The backend did not respond in time. The action was not confirmed.");
+    case "rate_limited":
+      return actionError("backend_unavailable", "The backend rate limit was reached. Nothing was changed; try again shortly.");
+    case "invalid_response":
+      return actionError("backend_unavailable", "The backend returned an unexpected response. The action was not confirmed.");
     default:
       return actionError("backend_unavailable", "The backend could not be reached. The action was not confirmed.");
   }

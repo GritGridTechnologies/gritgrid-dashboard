@@ -212,7 +212,7 @@ export type Approval = {
 };
 
 /* ---------- Audit + Activity ---------- */
-export type AuditResult = "success" | "denied" | "failed" | "blocked";
+export type AuditResult = "success" | "denied" | "failed" | "blocked" | "attempted";
 export type AuditLogEntry = {
   id: ID;
   timestamp: string;
@@ -224,8 +224,8 @@ export type AuditLogEntry = {
   result: AuditResult;
   ip: string | null;
   metadata: Record<string, unknown>;
-  /** "session-memory" entries were captured by this dashboard process and are not durably persisted. */
-  persistence?: "durable" | "session-memory";
+  /** "log-only" entries were written to structured server logs by this process and are not durably persisted. */
+  persistence?: "backend" | "log-only";
 };
 
 export type ActivityStatus = "success" | "warning" | "error" | "info";

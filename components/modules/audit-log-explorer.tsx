@@ -29,8 +29,8 @@ export function AuditLogExplorer({ entries }: { entries: AuditLogEntry[] }) {
     return entries.filter((e) => {
       if (moduleFilter !== "all" && e.module !== moduleFilter) return false;
       if (resultFilter !== "all" && e.result !== resultFilter) return false;
-      if (sourceFilter === "session" && e.persistence !== "session-memory") return false;
-      if (sourceFilter === "backend" && e.persistence === "session-memory") return false;
+      if (sourceFilter === "log-only" && e.persistence !== "log-only") return false;
+      if (sourceFilter === "backend" && e.persistence !== "backend") return false;
       if (q && !`${e.actorName} ${e.action} ${e.entity} ${e.module} ${e.ip ?? ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
@@ -75,14 +75,15 @@ export function AuditLogExplorer({ entries }: { entries: AuditLogEntry[] }) {
           <Select aria-label="Filter by result" value={resultFilter} onChange={(e) => { setResultFilter(e.target.value); setPage(1); }} className="w-auto min-w-32">
             <option value="all">All results</option>
             <option value="success">Success</option>
+            <option value="attempted">Attempted</option>
             <option value="denied">Denied</option>
             <option value="blocked">Blocked</option>
             <option value="failed">Failed</option>
           </Select>
-          <Select aria-label="Filter by source" value={sourceFilter} onChange={(e) => { setSourceFilter(e.target.value); setPage(1); }} className="w-auto min-w-40">
+          <Select aria-label="Filter by source" value={sourceFilter} onChange={(e) => { setSourceFilter(e.target.value); setPage(1); }} className="w-auto min-w-44">
             <option value="all">All sources</option>
             <option value="backend">Backend audit</option>
-            <option value="session">Session-captured</option>
+            <option value="log-only">Log only (not persisted)</option>
           </Select>
           {hasFilters ? <Button variant="ghost" size="sm" onClick={reset}>Clear</Button> : null}
         </div>
@@ -137,8 +138,8 @@ export function AuditLogExplorer({ entries }: { entries: AuditLogEntry[] }) {
                     <TD className="font-mono text-xs text-muted">{e.entity}</TD>
                     <TD><Badge tone={AUDIT_RESULT_TONE[e.result]}>{titleCase(e.result)}</Badge></TD>
                     <TD>
-                      {e.persistence === "session-memory" ? (
-                        <Badge tone="warn">Session</Badge>
+                      {e.persistence === "log-only" ? (
+                        <Badge tone="warn">Log only</Badge>
                       ) : (
                         <Badge tone="outline">Backend</Badge>
                       )}
@@ -169,7 +170,7 @@ export function AuditLogExplorer({ entries }: { entries: AuditLogEntry[] }) {
           <div className="space-y-5">
             <div className="flex flex-wrap gap-1.5">
               <Badge tone={AUDIT_RESULT_TONE[selected.result]}>{titleCase(selected.result)}</Badge>
-              {selected.persistence === "session-memory" ? <Badge tone="warn">Session-captured</Badge> : <Badge tone="outline">Backend audit</Badge>}
+              {selected.persistence === "log-only" ? <Badge tone="warn">Log only — not persisted</Badge> : <Badge tone="outline">Backend audit</Badge>}
             </div>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div className="rounded-lg border border-line bg-surface-2 p-3">
@@ -208,8 +209,8 @@ export function AuditLogExplorer({ entries }: { entries: AuditLogEntry[] }) {
               </p>
             </div>
             <p className="font-mono text-[11px] text-faint">
-              {selected.persistence === "session-memory"
-                ? "Captured in this server process by the dashboard audit hook. It is shown until the process restarts and is not a substitute for durable backend audit storage."
+              {selected.persistence === "log-only"
+                ? "Written to redacted structured server logs by the dashboard audit hook while the backend audit endpoint is unavailable. It is not durably persisted and is not a substitute for backend audit storage."
                 : "Served by the backend audit endpoint."}
             </p>
           </div>

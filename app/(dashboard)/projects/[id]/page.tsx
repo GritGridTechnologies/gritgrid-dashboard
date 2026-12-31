@@ -51,13 +51,13 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         badge={
           <>
             <Badge tone={PROJECT_STATUS_TONE[project.status]}>{titleCase(project.status)}</Badge>
-            <DataSourceBadge source={projects.source} reason={projects.reason} />
+            <DataSourceBadge source={projects.source} state={projects.state} reason={projects.reason} />
           </>
         }
       />
 
-      {projects.source === "preview" ? (
-        <PreviewNotice reason={projects.reason} endpoint={ENDPOINTS.projects} checkedAt={projects.checkedAt} />
+      {projects.source === "preview" || projects.warning ? (
+        <PreviewNotice reason={projects.reason} state={projects.state} warning={projects.warning} endpoint={ENDPOINTS.projects} checkedAt={projects.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">

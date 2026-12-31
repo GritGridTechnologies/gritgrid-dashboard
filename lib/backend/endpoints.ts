@@ -22,6 +22,8 @@ export const ENDPOINTS = {
   approvals: "/api/approvals",
   auditLogs: "/api/audit-logs",
   settings: "/api/settings",
+  notifications: "/api/notifications",
+  search: "/api/search",
 } as const;
 
 export type EndpointKey = keyof typeof ENDPOINTS;
