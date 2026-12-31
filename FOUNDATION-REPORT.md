@@ -14,7 +14,7 @@ Date: 31 December 2026. Target: https://dashboard.gritgrid.in
 
 ## C. Domain
 - `dashboard.gritgrid.in` added to project; Vercel reports verified true. Also `gritgrid-dashboard.vercel.app`.
-- If DNS does not resolve to Vercel, GoDaddy needs CNAME `dashboard` -> `cname.vercel-dns.com`, preserving unrelated records. Final DNS/HTTPS in delivery report.
+- GoDaddy CNAME `dashboard` -> `cname.vercel-dns.com` (TTL 1 hour) added, verified saved, preserving unrelated records. DNS propagation in progress; public HTTPS for `dashboard.gritgrid.in` not yet verified.
 
 ## D. Environment variables
 - `GRITGRID_API_BASE_URL` set Production/Preview/Development to verified Render backend https://gritgrid-ai.onrender.com (service srv-damnfd9mirbc73ao7gt0), server-only in code, not secret.
@@ -33,13 +33,13 @@ Date: 31 December 2026. Target: https://dashboard.gritgrid.in
 
 ## H. Owner actions
 1. Decide Vercel Pro vs API deployments vs ownership/visibility change (billing approval).
-2. Confirm GoDaddy CNAME if HTTPS unresolved.
+2. Wait for GoDaddy CNAME propagation, then verify public HTTPS for `dashboard.gritgrid.in`.
 3. Enter future secrets directly in Vercel.
 
 ## Checklist
 1. GitHub repo PASS
 2. Vercel project PARTIAL (created, Git link Hobby-blocked)
-3. Domain PARTIAL (added/verified in Vercel and aliased to READY deployment; public DNS not yet resolving, GoDaddy CNAME needed)
+3. Domain PARTIAL (added/verified in Vercel and aliased to READY deployment; GoDaddy CNAME `dashboard` -> `cname.vercel-dns.com`, TTL 1 hour, added and verified saved; propagation in progress, public HTTPS not yet verified)
 4. Env PASS for verified backend URL
 5. Deployment PASS (`dpl_EfvM3xVdPRfF7cPPbErgQccj3Vwq` READY, https://gritgrid-dashboard.vercel.app loads, backend Healthy)
 6. Backend assessment PARTIAL (Gill pending)
