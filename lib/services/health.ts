@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { backendRequest, describeFailure, getApiBaseUrl } from "@/lib/backend/client";
+import { backendRequest, describeFailure, getBackendBaseUrl } from "@/lib/backend/client";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import type { HealthStatus, ServiceCheck } from "@/lib/domain/types";
 import { isRecord } from "@/lib/services/validate";
@@ -36,9 +36,9 @@ function toHealthStatus(value: string): HealthStatus {
 export const getHealth = cache(async (): Promise<HealthReport> => {
   const checkedAt = new Date().toISOString();
   const endpoint = ENDPOINTS.health;
-  const configured = Boolean(getApiBaseUrl());
+  const base = getBackendBaseUrl();
 
-  if (!configured) {
+  if (!base.ok) {
     return {
       configured: false,
       reachable: false,
@@ -49,11 +49,11 @@ export const getHealth = cache(async (): Promise<HealthReport> => {
       checkedAt,
       endpoint,
       httpStatus: null,
-      message: "GRITGRID_API_BASE_URL is not set on the server.",
+      message: base.reason,
     };
   }
 
-  const res = await backendRequest<unknown>(endpoint, { timeoutMs: 5000, fresh: true });
+  const res = await backendRequest<unknown>(endpoint, { timeoutMs: 5000, fresh: true, retries: 0 });
 
   if (!res.ok) {
     return {

@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
   const [settings, session] = await Promise.all([getSettings(), getSession()]);
-  const canWrite = session.status === "authenticated" && can(session.viewer.role, "settings:write");
+  const canWrite = session.status === "authenticated" && can(session.viewer.role, "settings:manage");
   const permissionMessage =
     session.status === "authenticated"
       ? `Your role (${session.viewer.role}) does not include "Change settings". You can review values but not save changes.`
@@ -26,12 +26,13 @@ export default async function SettingsPage() {
         eyebrow="Governance"
         title="Settings"
         description="Company profile, notification preferences and security controls. Only values supported by the backend settings API are editable here."
-        badge={<DataSourceBadge source={settings.source} reason={settings.reason} />}
+        badge={<DataSourceBadge source={settings.source} state={settings.state} reason={settings.reason} />}
       />
-
-      {settings.source === "preview" ? (
+      {settings.source === "preview" || settings.warning ? (
         <PreviewNotice
           reason={settings.reason}
+          state={settings.state}
+          warning={settings.warning}
           endpoint={`${ENDPOINTS.settings} (GET and PATCH)`}
           checkedAt={settings.checkedAt}
         />

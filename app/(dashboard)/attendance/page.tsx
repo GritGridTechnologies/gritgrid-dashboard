@@ -20,7 +20,7 @@ export default async function AttendancePage() {
         description="Read-only attendance reporting for the current window with date, department and employee filters."
         badge={
           <>
-            <DataSourceBadge source={attendance.source} reason={attendance.reason} />
+            <DataSourceBadge source={attendance.source} state={attendance.state} reason={attendance.reason} />
             <Badge tone="navy">
               <Lock className="h-3 w-3" aria-hidden="true" />
               Read-only
@@ -37,8 +37,8 @@ export default async function AttendancePage() {
         </p>
       </div>
 
-      {attendance.source === "preview" ? (
-        <PreviewNotice reason={attendance.reason} endpoint={ENDPOINTS.attendance} checkedAt={attendance.checkedAt} />
+      {attendance.source === "preview" || attendance.warning ? (
+        <PreviewNotice reason={attendance.reason} state={attendance.state} warning={attendance.warning} endpoint={ENDPOINTS.attendance} checkedAt={attendance.checkedAt} />
       ) : null}
 
       <AttendanceDashboard records={attendance.data} />

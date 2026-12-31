@@ -16,10 +16,10 @@ export default async function CompanyActivityPage() {
         eyebrow="Workspace"
         title="Company Activity"
         description="Every recorded action across people, customers, delivery, automation and governance in one searchable timeline."
-        badge={<DataSourceBadge source={activity.source} reason={activity.reason} />}
+        badge={<DataSourceBadge source={activity.source} state={activity.state} reason={activity.reason} />}
       />
-      {activity.source === "preview" ? (
-        <PreviewNotice reason={activity.reason} endpoint={ENDPOINTS.activity} checkedAt={activity.checkedAt} />
+      {activity.source === "preview" || activity.warning ? (
+        <PreviewNotice reason={activity.reason} state={activity.state} warning={activity.warning} endpoint={ENDPOINTS.activity} checkedAt={activity.checkedAt} />
       ) : null}
       <ActivityTimeline events={activity.data} />
     </div>

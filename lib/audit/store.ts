@@ -1,9 +1,13 @@
 import "server-only";
-import { redactValue, redactString } from "@/lib/security/redact";
+import { backendRequest, isEndpointKnownUnavailable } from "@/lib/backend/client";
+import { ENDPOINTS } from "@/lib/backend/endpoints";
+import { redactString, redactValue } from "@/lib/security/redact";
 
-export type AuditOutcome = "allowed" | "blocked" | "denied" | "failed" | "completed";
+export type AuditResult = "success" | "denied" | "failed" | "blocked" | "attempted";
 
-export type AuditAttempt = {
+export type AuditActor = { id: string; name: string; role: string } | null;
+
+export type AuditEvent = {
   id: string;
   timestamp: string;
   actorId: string;
@@ -11,58 +15,139 @@ export type AuditAttempt = {
   actorRole: string;
   action: string;
   module: string;
-  entity: string;
-  outcome: AuditOutcome;
+  entityType: string;
+  entityId: string;
+  result: AuditResult;
   detail: string;
+  requestId: string;
   metadata: Record<string, unknown>;
-  /** Attempts recorded in this server process are not persisted to durable storage. */
-  persistence: "session-memory";
+  /**
+   * "backend" = accepted by the backend audit endpoint.
+   * "log-only" = backend audit is not connected; the attempt was written to
+   * structured server logs only and is NOT durably persisted.
+   */
+  persistence: "backend" | "log-only";
 };
 
-const MAX_ENTRIES = 200;
-type AuditStore = { entries: AuditAttempt[] };
-const globalStore = globalThis as unknown as { __ggSessionAudit?: AuditStore };
-
-function store(): AuditStore {
-  if (!globalStore.__ggSessionAudit) globalStore.__ggSessionAudit = { entries: [] };
-  return globalStore.__ggSessionAudit;
-}
-
-/**
- * Records an audited attempt for sensitive operations (WhatsApp sends,
- * approvals, workflow actions). Durable audit is owned by the backend when
- * configured; this in-process buffer guarantees the attempt is still captured
- * and surfaced (clearly labelled) while the backend endpoint is unavailable.
- */
-export function recordAuditAttempt(input: {
-  actor?: { id: string; name: string; role: string } | null;
+export type AuditInput = {
+  actor?: AuditActor;
   action: string;
   module: string;
-  entity: string;
-  outcome: AuditOutcome;
+  entityType?: string;
+  entityId?: string;
+  /** Legacy single field; split into entityType/entityId when provided. */
+  entity?: string;
+  result: AuditResult;
   detail: string;
   metadata?: Record<string, unknown>;
-}): AuditAttempt {
-  const entry: AuditAttempt = {
-    id: `sa_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+  requestId?: string;
+};
+
+const MAX_ATTEMPTS = 200;
+type AuditStore = { attempts: AuditEvent[] };
+const globalStore = globalThis as unknown as { __ggAuditAttempts?: AuditStore };
+
+function store(): AuditStore {
+  if (!globalStore.__ggAuditAttempts) globalStore.__ggAuditAttempts = { attempts: [] };
+  return globalStore.__ggAuditAttempts;
+}
+
+function splitEntity(input: AuditInput): { entityType: string; entityId: string } {
+  if (input.entityType || input.entityId) {
+    return { entityType: input.entityType ?? input.module.toLowerCase(), entityId: input.entityId ?? "" };
+  }
+  const raw = (input.entity ?? "").trim();
+  if (raw.includes(":")) {
+    const [type, ...rest] = raw.split(":");
+    return { entityType: type || input.module.toLowerCase(), entityId: rest.join(":") || raw };
+  }
+  return { entityType: input.module.toLowerCase(), entityId: raw || "unknown" };
+}
+
+function buildEvent(input: AuditInput, persistence: AuditEvent["persistence"]): AuditEvent {
+  const { entityType, entityId } = splitEntity(input);
+  const metadata = (redactValue(input.metadata ?? {}) as Record<string, unknown>) ?? {};
+  return {
+    id: `aud_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
     timestamp: new Date().toISOString(),
     actorId: input.actor?.id ?? "anonymous",
     actorName: input.actor?.name ?? "Unauthenticated request",
     actorRole: input.actor?.role ?? "none",
-    action: input.action,
-    module: input.module,
-    entity: input.entity,
-    outcome: input.outcome,
-    detail: redactString(input.detail),
-    metadata: (redactValue(input.metadata ?? {}) as Record<string, unknown>) ?? {},
-    persistence: "session-memory",
+    action: input.action.slice(0, 120),
+    module: input.module.slice(0, 80),
+    entityType: entityType.slice(0, 80),
+    entityId: entityId.slice(0, 120),
+    result: input.result,
+    detail: redactString(input.detail).slice(0, 400),
+    requestId: input.requestId ?? crypto.randomUUID(),
+    metadata,
+    persistence,
   };
-  const s = store();
-  s.entries.unshift(entry);
-  if (s.entries.length > MAX_ENTRIES) s.entries.length = MAX_ENTRIES;
-  return entry;
 }
 
-export function listSessionAudit(limit = 25): AuditAttempt[] {
-  return store().entries.slice(0, limit);
+function logAuditEvent(event: AuditEvent): void {
+  try {
+    console.info(JSON.stringify({ scope: "gritgrid-audit", event: "audit.record", ...event }));
+  } catch {
+    // Structured logging must never break an action.
+  }
+}
+
+/**
+ * Records a sensitive action. The attempt is always emitted as one structured
+ * server log line (redacted). When the backend audit endpoint is connected and
+ * accepts `POST /api/audit-logs`, the entry is durably persisted and marked
+ * `persistence: "backend"`. Otherwise it stays `persistence: "log-only"` and is
+ * kept only in a bounded in-process buffer for display — never presented as
+ * durable storage.
+ */
+export async function writeAudit(input: AuditInput): Promise<AuditEvent> {
+  const draft = buildEvent(input, "log-only");
+  logAuditEvent(draft);
+
+  if (isEndpointKnownUnavailable(ENDPOINTS.auditLogs)) {
+    rememberLogOnly(draft);
+    return draft;
+  }
+
+  const res = await backendRequest<unknown>(ENDPOINTS.auditLogs, {
+    method: "POST",
+    requestId: draft.requestId,
+    body: {
+      actorId: draft.actorId,
+      actorName: draft.actorName,
+      actorRole: draft.actorRole,
+      action: draft.action,
+      module: draft.module,
+      entityType: draft.entityType,
+      entityId: draft.entityId,
+      result: draft.result,
+      detail: draft.detail,
+      metadata: draft.metadata,
+      requestId: draft.requestId,
+      timestamp: draft.timestamp,
+    },
+  });
+
+  if (res.ok) {
+    return { ...draft, persistence: "backend" };
+  }
+
+  rememberLogOnly(draft);
+  return draft;
+}
+
+function rememberLogOnly(event: AuditEvent): void {
+  const s = store();
+  s.attempts.unshift(event);
+  if (s.attempts.length > MAX_ATTEMPTS) s.attempts.length = MAX_ATTEMPTS;
+}
+
+/** Log-only attempts captured in this server process (never durable). */
+export function listLogOnlyAudit(limit = 50): AuditEvent[] {
+  return store().attempts.slice(0, limit);
+}
+
+export function auditPersistenceLabel(persistence: AuditEvent["persistence"]): string {
+  return persistence === "backend" ? "Backend audit" : "Log only — not persisted";
 }

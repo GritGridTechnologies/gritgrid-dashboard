@@ -28,7 +28,7 @@ export default async function InquiryDetailPage({ params }: { params: Promise<{ 
   const inquiry = inquiries.data.find((i) => i.id === id);
   if (!inquiry) notFound();
 
-  const canWrite = session.status === "authenticated" && can(session.viewer.role, "inquiries:write");
+  const canWrite = session.status === "authenticated" && can(session.viewer.role, "inquiries:manage");
   const permissionMessage =
     session.status === "authenticated"
       ? `Your role (${session.viewer.role}) does not include "Update inquiries".`
@@ -49,13 +49,13 @@ export default async function InquiryDetailPage({ params }: { params: Promise<{ 
           <>
             <Badge tone={INQUIRY_STATUS_TONE[inquiry.status]}>{titleCase(inquiry.status)}</Badge>
             <Badge tone={PRIORITY_TONE[inquiry.priority]}>{titleCase(inquiry.priority)} priority</Badge>
-            <DataSourceBadge source={inquiries.source} reason={inquiries.reason} />
+            <DataSourceBadge source={inquiries.source} state={inquiries.state} reason={inquiries.reason} />
           </>
         }
       />
 
-      {inquiries.source === "preview" ? (
-        <PreviewNotice reason={inquiries.reason} endpoint={ENDPOINTS.inquiries} checkedAt={inquiries.checkedAt} />
+      {inquiries.source === "preview" || inquiries.warning ? (
+        <PreviewNotice reason={inquiries.reason} state={inquiries.state} warning={inquiries.warning} endpoint={ENDPOINTS.inquiries} checkedAt={inquiries.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">

@@ -2,10 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { authorize } from "@/lib/auth/guards";
+import { actorOf, authorize } from "@/lib/auth/guards";
 import { backendRequest } from "@/lib/backend/client";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
-import { recordAuditAttempt } from "@/lib/audit/store";
+import { writeAudit } from "@/lib/audit/store";
 import { backendFailureResult, idSchema, validationError } from "@/lib/actions/schemas";
 import type { FormState } from "@/lib/actions/types";
 
@@ -23,21 +23,24 @@ const decisionSchema = z
   });
 
 export async function decideApproval(_prev: FormState, formData: FormData): Promise<FormState> {
+  const requestId = crypto.randomUUID();
   const entity = String(formData.get("approvalId") ?? "").trim() || "unknown";
 
   const auth = await authorize("approvals:decide");
   if (!auth.ok) {
-    recordAuditAttempt({
+    await writeAudit({
       actor: null,
       action: "approval.decide",
       module: "Approvals",
-      entity,
-      outcome: "blocked",
+      entityType: "approval",
+      entityId: entity,
+      result: "blocked",
       detail: auth.result.message,
+      requestId,
     });
     return auth.result;
   }
-  const actor = { id: auth.viewer.id, name: auth.viewer.name, role: auth.viewer.role };
+  const actor = actorOf(auth.viewer);
 
   const parsed = decisionSchema.safeParse({
     approvalId: String(formData.get("approvalId") ?? "").trim(),
@@ -47,13 +50,15 @@ export async function decideApproval(_prev: FormState, formData: FormData): Prom
   });
 
   if (!parsed.success) {
-    recordAuditAttempt({
+    await writeAudit({
       actor,
       action: "approval.decide",
       module: "Approvals",
-      entity,
-      outcome: "failed",
+      entityType: "approval",
+      entityId: entity,
+      result: "failed",
       detail: "Decision rejected by server-side validation.",
+      requestId,
     });
     return validationError(parsed.error);
   }
@@ -62,35 +67,42 @@ export async function decideApproval(_prev: FormState, formData: FormData): Prom
   const res = await backendRequest(`${ENDPOINTS.approvals}/${encodeURIComponent(approvalId)}/decision`, {
     method: "POST",
     body: { decision, reason: reason || undefined },
+    requestId,
+    idempotencyKey: requestId,
+    retries: 0,
   });
 
   if (!res.ok) {
     const result = backendFailureResult(res);
-    recordAuditAttempt({
+    await writeAudit({
       actor,
       action: `approval.${decision}`,
       module: "Approvals",
-      entity: approvalId,
-      outcome: !result.ok && result.code === "not_configured" ? "blocked" : "failed",
-      detail: result.message,
-      metadata: { decision, reason: reason || null },
+      entityType: "approval",
+      entityId: approvalId,
+      result: res.error.code === "not_configured" || res.error.code === "not_found" || res.error.code === "not_implemented" ? "blocked" : "failed",
+      detail: !result.ok ? result.message : "Backend rejected the decision.",
+      metadata: { decision, reason: reason || null, backendCode: res.error.code },
+      requestId,
     });
     return result;
   }
 
-  const audit = recordAuditAttempt({
+  const audit = await writeAudit({
     actor,
     action: `approval.${decision}`,
     module: "Approvals",
-    entity: approvalId,
-    outcome: "completed",
+    entityType: "approval",
+    entityId: approvalId,
+    result: "success",
     detail: decision === "approve" ? "Approval recorded as approved." : "Approval recorded as rejected.",
     metadata: { decision, reason: reason || null },
+    requestId,
   });
   revalidatePath("/approvals");
   return {
     ok: true,
-    data: { auditId: audit.id },
+    data: { auditId: audit.id, auditPersisted: audit.persistence === "backend" },
     message: decision === "approve" ? "Approval recorded as approved." : "Approval recorded as rejected.",
   };
 }

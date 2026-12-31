@@ -15,7 +15,7 @@ import {
   getWhatsAppConversations,
   getWhatsAppMessages,
 } from "@/lib/services/modules";
-import type { Sourced } from "@/lib/services/types";
+import type { ProvenanceState, Sourced } from "@/lib/services/types";
 import type { ActivityEvent } from "@/lib/domain/types";
 
 export type AttentionItem = {
@@ -47,7 +47,7 @@ export type OverviewData = {
   attention: AttentionItem[];
   activity: ActivityEvent[];
   /** Per-domain provenance so the UI can show exactly what is live vs preview. */
-  provenance: { label: string; source: Sourced<unknown>["source"] }[];
+  provenance: { label: string; source: Sourced<unknown>["source"]; state: ProvenanceState }[];
   previewReasons: string[];
 };
 
@@ -183,16 +183,25 @@ export const getOverview = cache(async (): Promise<OverviewData> => {
     });
   }
 
-  const sources: { label: string; source: Sourced<unknown>["source"] }[] = [
-    { label: "Backend health", source: health.configured ? "live" : "preview" },
-    { label: "Workforce", source: employees.source },
-    { label: "Attendance", source: attendance.source },
-    { label: "Inquiries", source: inquiries.source },
-    { label: "Projects", source: projects.source },
-    { label: "Tasks", source: tasks.source },
-    { label: "WhatsApp", source: conversations.source },
-    { label: "AI Agents", source: agents.source },
-    { label: "Approvals", source: approvals.source },
+  const healthState: ProvenanceState = health.reachable
+    ? health.status === "healthy"
+      ? "live"
+      : "error"
+    : health.configured
+      ? "error"
+      : "not_connected";
+
+  const sources: { label: string; source: Sourced<unknown>["source"]; state: ProvenanceState }[] = [
+    { label: "Backend health", source: health.reachable && health.status === "healthy" ? "live" : "preview", state: healthState },
+    { label: "Company activity", source: activity.source, state: activity.state },
+    { label: "Workforce", source: employees.source, state: employees.state },
+    { label: "Attendance", source: attendance.source, state: attendance.state },
+    { label: "Inquiries", source: inquiries.source, state: inquiries.state },
+    { label: "Projects", source: projects.source, state: projects.state },
+    { label: "Tasks", source: tasks.source, state: tasks.state },
+    { label: "WhatsApp", source: conversations.source, state: conversations.state },
+    { label: "AI Agents", source: agents.source, state: agents.state },
+    { label: "Approvals", source: approvals.source, state: approvals.state },
   ];
 
   const previewReasons = Array.from(

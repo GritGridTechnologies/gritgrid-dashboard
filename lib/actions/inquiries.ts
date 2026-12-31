@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { authorize } from "@/lib/auth/guards";
+import { actionError, actorOf, authorize } from "@/lib/auth/guards";
+import { can } from "@/lib/auth/permissions";
 import { backendRequest } from "@/lib/backend/client";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
-import { recordAuditAttempt } from "@/lib/audit/store";
+import { writeAudit } from "@/lib/audit/store";
 import { backendFailureResult, idSchema, validationError } from "@/lib/actions/schemas";
 import type { FormState } from "@/lib/actions/types";
 
@@ -28,14 +29,24 @@ const inquiryUpdateSchema = z
   });
 
 export async function updateInquiry(_prev: FormState, formData: FormData): Promise<FormState> {
+  const requestId = crypto.randomUUID();
   const entity = String(formData.get("inquiryId") ?? "").trim() || "unknown";
 
-  const auth = await authorize("inquiries:write");
+  const auth = await authorize("inquiries:manage");
   if (!auth.ok) {
-    recordAuditAttempt({ actor: null, action: "inquiry.update", module: "Inquiries", entity, outcome: "blocked", detail: auth.result.message });
+    await writeAudit({
+      actor: null,
+      action: "inquiry.update",
+      module: "Inquiries",
+      entityType: "inquiry",
+      entityId: entity,
+      result: "blocked",
+      detail: auth.result.message,
+      requestId,
+    });
     return auth.result;
   }
-  const actor = { id: auth.viewer.id, name: auth.viewer.name, role: auth.viewer.role };
+  const actor = actorOf(auth.viewer);
 
   const parsed = inquiryUpdateSchema.safeParse({
     inquiryId: String(formData.get("inquiryId") ?? "").trim(),
@@ -44,18 +55,36 @@ export async function updateInquiry(_prev: FormState, formData: FormData): Promi
     note: String(formData.get("note") ?? "").trim(),
   });
   if (!parsed.success) {
-    recordAuditAttempt({
+    await writeAudit({
       actor,
       action: "inquiry.update",
       module: "Inquiries",
-      entity,
-      outcome: "failed",
+      entityType: "inquiry",
+      entityId: entity,
+      result: "failed",
       detail: "Update rejected by server-side validation.",
+      requestId,
     });
     return validationError(parsed.error);
   }
 
   const { inquiryId, status, assigneeId, note } = parsed.data;
+  if (assigneeId && !can(auth.viewer.role, "inquiries:assign")) {
+    const denied = actionError("forbidden", "Your role does not include \"Assign inquiries\".");
+    await writeAudit({
+      actor,
+      action: "inquiry.assign",
+      module: "Inquiries",
+      entityType: "inquiry",
+      entityId: inquiryId,
+      result: "denied",
+      detail: denied.message,
+      metadata: { assigneeId },
+      requestId,
+    });
+    return denied;
+  }
+
   const res = await backendRequest(`${ENDPOINTS.inquiries}/${encodeURIComponent(inquiryId)}`, {
     method: "PATCH",
     body: {
@@ -63,32 +92,39 @@ export async function updateInquiry(_prev: FormState, formData: FormData): Promi
       assigneeId: assigneeId || null,
       note: note || undefined,
     },
+    requestId,
+    idempotencyKey: requestId,
+    retries: 0,
   });
 
   if (!res.ok) {
     const result = backendFailureResult(res);
-    recordAuditAttempt({
+    await writeAudit({
       actor,
       action: "inquiry.update",
       module: "Inquiries",
-      entity: inquiryId,
-      outcome: !result.ok && result.code === "not_configured" ? "blocked" : "failed",
-      detail: result.message,
-      metadata: { status, assigneeId: assigneeId || null, noteAdded: Boolean(note) },
+      entityType: "inquiry",
+      entityId: inquiryId,
+      result: res.error.code === "not_configured" || res.error.code === "not_found" || res.error.code === "not_implemented" ? "blocked" : "failed",
+      detail: !result.ok ? result.message : "Backend rejected the inquiry update.",
+      metadata: { status, assigneeId: assigneeId || null, noteAdded: Boolean(note), backendCode: res.error.code },
+      requestId,
     });
     return result;
   }
 
-  const audit = recordAuditAttempt({
+  const audit = await writeAudit({
     actor,
     action: "inquiry.update",
     module: "Inquiries",
-    entity: inquiryId,
-    outcome: "completed",
+    entityType: "inquiry",
+    entityId: inquiryId,
+    result: "success",
     detail: "Inquiry updated through the backend.",
     metadata: { status, assigneeId: assigneeId || null, noteAdded: Boolean(note) },
+    requestId,
   });
   revalidatePath("/inquiries");
   revalidatePath(`/inquiries/${inquiryId}`);
-  return { ok: true, data: { auditId: audit.id }, message: "Inquiry updated." };
+  return { ok: true, data: { auditId: audit.id, auditPersisted: audit.persistence === "backend" }, message: "Inquiry updated." };
 }

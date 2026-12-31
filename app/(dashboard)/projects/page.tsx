@@ -31,10 +31,10 @@ export default async function ProjectsPage() {
         eyebrow="Delivery"
         title="Projects"
         description="Portfolio of client and internal engagements with ownership, progress, milestones and linked tasks."
-        badge={<DataSourceBadge source={projects.source} reason={projects.reason} />}
+        badge={<DataSourceBadge source={projects.source} state={projects.state} reason={projects.reason} />}
       />
-      {projects.source === "preview" ? (
-        <PreviewNotice reason={projects.reason} endpoint={ENDPOINTS.projects} checkedAt={projects.checkedAt} />
+      {projects.source === "preview" || projects.warning ? (
+        <PreviewNotice reason={projects.reason} state={projects.state} warning={projects.warning} endpoint={ENDPOINTS.projects} checkedAt={projects.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

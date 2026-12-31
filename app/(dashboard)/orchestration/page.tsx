@@ -38,7 +38,7 @@ export default async function OrchestrationPage({
     queues.set(r.queue, q);
   }
 
-  const canOperate = session.status === "authenticated" && can(session.viewer.role, "orchestration:operate");
+  const canOperate = session.status === "authenticated" && can(session.viewer.role, "orchestration:manage");
   const permissionMessage =
     session.status === "authenticated"
       ? `Your role (${session.viewer.role}) does not include "Operate workflows".`
@@ -50,10 +50,10 @@ export default async function OrchestrationPage({
         eyebrow="Delivery"
         title="Orchestration"
         description="Techie workflow runs with queues, step timelines, retries, failures, durations and error details."
-        badge={<DataSourceBadge source={runs.source} reason={runs.reason} />}
+        badge={<DataSourceBadge source={runs.source} state={runs.state} reason={runs.reason} />}
       />
-      {runs.source === "preview" ? (
-        <PreviewNotice reason={runs.reason} endpoint={ENDPOINTS.orchestrationRuns} checkedAt={runs.checkedAt} />
+      {runs.source === "preview" || runs.warning ? (
+        <PreviewNotice reason={runs.reason} state={runs.state} warning={runs.warning} endpoint={ENDPOINTS.orchestrationRuns} checkedAt={runs.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

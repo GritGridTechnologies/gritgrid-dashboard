@@ -15,6 +15,13 @@ export default async function SystemHealthPage() {
   const health = await getHealth();
   const checks = buildServiceChecks(health);
   const dbStatus = checks.find((c) => c.name.startsWith("Database"))?.status ?? "unknown";
+  const healthState = health.reachable
+    ? health.status === "healthy"
+      ? "live"
+      : "error"
+    : health.configured
+      ? "error"
+      : "not_connected";
 
   return (
     <div className="space-y-6">
@@ -24,14 +31,15 @@ export default async function SystemHealthPage() {
         description="Live, evidence-based service checks for the GritGrid backend, database and platform. Nothing is marked healthy without an observed response."
         badge={
           <DataSourceBadge
-            source={health.configured ? "live" : "preview"}
-            reason={health.configured ? undefined : health.message}
+            source={health.reachable ? "live" : "preview"}
+            state={healthState}
+            reason={health.reachable ? undefined : health.message}
           />
         }
       />
 
-      {!health.configured ? (
-        <PreviewNotice reason={health.message} endpoint={ENDPOINTS.health} checkedAt={health.checkedAt} />
+      {!health.reachable ? (
+        <PreviewNotice reason={health.message} state={healthState} endpoint={ENDPOINTS.health} checkedAt={health.checkedAt} />
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

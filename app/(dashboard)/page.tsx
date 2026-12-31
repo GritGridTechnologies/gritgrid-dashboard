@@ -27,7 +27,7 @@ import {
   StackedOutcomeChart,
 } from "@/components/charts/charts";
 import { getOverview } from "@/lib/services/overview";
-import { ENDPOINTS } from "@/lib/backend/endpoints";
+import { aggregateProvenance, provenanceStateLabel } from "@/lib/services/provenance";
 import { ACTIVITY_STATUS_TONE, HEALTH_LABEL } from "@/lib/ui/tones";
 import { formatNumber, formatPercent, formatRelative, titleCase } from "@/lib/utils";
 
@@ -40,7 +40,8 @@ const INLINE_LINK =
 export default async function OverviewPage() {
   const data = await getOverview();
   const { metrics, health } = data;
-  const hasPreview = data.provenance.some((p) => p.source === "preview");
+  const aggregateState = aggregateProvenance(data.provenance.map((p) => p.state));
+  const hasPreview = aggregateState !== "live";
   const now = new Date();
 
   return (
@@ -50,7 +51,7 @@ export default async function OverviewPage() {
           eyebrow="Company operations"
           title="Overview"
           description="One operating picture across workforce, attendance, customers, delivery, automation and governance."
-          badge={hasPreview ? <DataSourceBadge source="preview" reason={data.previewReasons[0]} /> : <DataSourceBadge source="live" />}
+          badge={<DataSourceBadge source={hasPreview ? "preview" : "live"} state={aggregateState} reason={data.previewReasons[0]} />}
           actions={
             <Link href="/system-health" className={buttonClasses("secondary", "md")}>
               <HeartPulse className="h-4 w-4 text-accent" aria-hidden="true" />
@@ -63,7 +64,8 @@ export default async function OverviewPage() {
       {hasPreview ? (
         <PreviewNotice
           reason={data.previewReasons[0] ?? "Most module endpoints are not available on the backend yet."}
-          endpoint={ENDPOINTS.overview}
+          state={aggregateState}
+          endpoint="Derived from module endpoints (see Data provenance panel)"
           checkedAt={data.provenance.length ? health.checkedAt : undefined}
         />
       ) : null}
@@ -200,16 +202,33 @@ export default async function OverviewPage() {
           <CardHeader
             title="Data provenance"
             description="Exactly which parts of this page come from the live backend."
-            action={<Badge tone={hasPreview ? "info" : "success"}>{hasPreview ? "Mixed" : "Live"}</Badge>}
+            action={
+              <Badge tone={aggregateState === "live" ? "success" : aggregateState === "error" ? "danger" : "info"}>
+                {aggregateState === "live" ? "Live" : provenanceStateLabel(aggregateState)}
+              </Badge>
+            }
           />
           <CardContent className="space-y-3">
             <ul className="space-y-2">
               {data.provenance.map((p) => (
                 <li key={p.label} className="flex items-center justify-between gap-3 text-sm">
                   <span className="text-muted">{p.label}</span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink">
-                    <StatusDot tone={p.source === "live" ? "success" : "info"} />
-                    {p.source === "live" ? "Live" : "Preview"}
+                  <span
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-ink"
+                    title={p.state === "live" ? "Validated live backend data" : "Showing clearly-labelled preview data"}
+                  >
+                    <StatusDot
+                      tone={
+                        p.state === "live"
+                          ? "success"
+                          : p.state === "error"
+                            ? "danger"
+                            : p.state === "forbidden" || p.state === "unauthenticated"
+                              ? "warn"
+                              : "info"
+                      }
+                    />
+                    {provenanceStateLabel(p.state)}
                   </span>
                 </li>
               ))}

@@ -27,7 +27,7 @@ export default async function TasksPage({
 
   const view: View = sp.view === "board" || sp.view === "calendar" ? sp.view : "table";
   const focusId = typeof sp.focus === "string" ? sp.focus : null;
-  const canWrite = session.status === "authenticated" && can(session.viewer.role, "tasks:write");
+  const canWrite = session.status === "authenticated" && can(session.viewer.role, "tasks:manage");
   const permissionMessage =
     session.status === "authenticated"
       ? `Your role (${session.viewer.role}) does not include "Manage tasks".`
@@ -39,10 +39,10 @@ export default async function TasksPage({
         eyebrow="Delivery"
         title="Tasks"
         description="Every task across projects in table, board and calendar views with assignee, priority, status and due-date filters."
-        badge={<DataSourceBadge source={tasks.source} reason={tasks.reason} />}
+        badge={<DataSourceBadge source={tasks.source} state={tasks.state} reason={tasks.reason} />}
       />
-      {tasks.source === "preview" ? (
-        <PreviewNotice reason={tasks.reason} endpoint={ENDPOINTS.tasks} checkedAt={tasks.checkedAt} />
+      {tasks.source === "preview" || tasks.warning ? (
+        <PreviewNotice reason={tasks.reason} state={tasks.state} warning={tasks.warning} endpoint={ENDPOINTS.tasks} checkedAt={tasks.checkedAt} />
       ) : null}
 
       <TasksWorkspace
