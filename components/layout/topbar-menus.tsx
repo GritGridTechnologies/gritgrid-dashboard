@@ -6,6 +6,7 @@ import { Bell, ChevronDown, CircleUserRound, Lock, Settings, UserRound } from "l
 import type { ShellData } from "@/lib/services/shell";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { GritGridLogo } from "@/components/brand/gritgrid-logo";
 
 function useDismiss(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -134,12 +135,16 @@ export function ProfileMenu({ session }: { session: ShellData["session"] }) {
             : "border-line/80 bg-surface/60 hover:border-brand/40 hover:bg-elevated",
         )}
       >
-        <span
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-brand/20 text-lavender ring-1 ring-inset ring-brand/35"
-          aria-hidden="true"
-        >
-          {session.authenticated ? <UserRound className="h-4 w-4" /> : <Lock className="h-3.5 w-3.5" />}
-        </span>
+        {session.authenticated ? (
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-brand/20 text-lavender ring-1 ring-inset ring-brand/35"
+            aria-hidden="true"
+          >
+            <UserRound className="h-4 w-4" />
+          </span>
+        ) : (
+          <GritGridLogo variant="tile" size={28} />
+        )}
         <span className="hidden min-w-0 sm:block">
           <span className="block max-w-32 truncate text-xs font-semibold text-ink">{label}</span>
           <span className="block text-[10px] text-faint">{session.authenticated ? session.role : "Not signed in"}</span>
@@ -160,11 +165,17 @@ export function ProfileMenu({ session }: { session: ShellData["session"] }) {
               </>
             ) : (
               <>
-                <div className="flex items-center gap-2">
-                  <CircleUserRound className="h-4 w-4 text-warn" aria-hidden="true" />
-                  <p className="text-sm font-semibold text-ink">No signed-in account</p>
+                <div className="flex items-start gap-3">
+                  <GritGridLogo variant="tile" size={38} />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink">GritGrid preview session</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-warn">
+                      <CircleUserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      No signed-in account
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                <p className="mt-2.5 text-xs leading-relaxed text-muted">
                   {session.reason} The workspace is read-only until operator authentication is available from the backend.
                 </p>
               </>

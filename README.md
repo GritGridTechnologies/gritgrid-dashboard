@@ -93,6 +93,27 @@ Backend-side only (the dashboard never receives or stores these):
 
 `/integrations` shows which of these names are present on the server without revealing any value.
 
+## Brand assets & logo
+
+The GritGrid globe-"G" mark is vectorised from the owner-supplied logo and defined once in `lib/brand/logo-art.ts`
+(brand navy `#105C87` / orange `#E8621A`, unchanged on the dark-purple theme). One geometry source feeds both the
+UI and every generated asset.
+
+- `components/brand/gritgrid-logo.tsx` — single reusable `<GritGridLogo>`: `variant="mark"` (bare mark),
+  `variant="tile"` (mark on the `#151020`/`#1C1729` tile with `#382C4D` border), `variant="full"` (tile + wordmark
+  + optional subtitle). Uses inline SVG with `size`, `detail="full" | "simple"` (auto-simplified at ≤48px), and
+  `label` for standalone accessible naming (decorative when adjacent text already names the brand).
+- Used in: sidebar header (expanded = tile + wordmark, collapsed = tile), mobile drawer header, mobile top bar,
+  top-bar breadcrumb, preview-session profile button/menu (real signed-in users keep their avatar icon), Company
+  profile card in Settings, loading row, not-found empty state and footer.
+- `scripts/generate-brand-assets.mjs` (`npm run brand:assets`) regenerates everything from `logo-art.ts`:
+  `public/brand/gritgrid-logo.svg` (transparent master), `gritgrid-logo-simple.svg`, `gritgrid-logo-tile.svg`,
+  `public/brand/icons/icon-{16,32,48,64,96,128,192,256,384,512}.png`, `icon-maskable-{192,512}.png`,
+  `apple-touch-icon-180.png`, `icon.svg`, `public/brand/og-image.png` (1200×630) and multi-size `public/favicon.ico`.
+- Metadata: `app/layout.tsx` sets `icons` (icon/shortcut/apple), Open Graph + Twitter image, `manifest` and
+  `theme-color` `#100D19`; `app/manifest.ts` serves `/manifest.webmanifest` (GritGrid / GritGrid Company Dashboard,
+  dark-purple theme/background, `any` + `maskable` icons).
+
 ## Security model
 
 - **Authentication** is resolved server-side from `GET /auth/me` using the incoming request cookies (`lib/auth/session.ts`). If the

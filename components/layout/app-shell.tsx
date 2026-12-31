@@ -3,40 +3,15 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, ChevronsLeft, ChevronsRight, Menu, PanelLeft, Search, X } from "lucide-react";
+import { CalendarDays, ChevronsLeft, ChevronsRight, Menu, Search, X } from "lucide-react";
 import { NAV_SECTIONS, activeNavTrail } from "@/lib/nav";
 import type { ShellData } from "@/lib/services/shell";
 import { cn } from "@/lib/utils";
 import { DataSourceBadge } from "@/components/ui/data-source";
 import { Badge } from "@/components/ui/badge";
+import { GritGridLogo } from "@/components/brand/gritgrid-logo";
 import { CommandMenu } from "@/components/layout/command-menu";
 import { NotificationsMenu, ProfileMenu } from "@/components/layout/topbar-menus";
-
-function BrandMark({ compact = false }: { compact?: boolean }) {
-  return (
-    <Link
-      href="/"
-      className={cn(
-        "flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
-        compact && "justify-center",
-      )}
-      aria-label="GritGrid Dashboard home"
-    >
-      <span className="brand-mark grid h-8 w-8 shrink-0 grid-cols-2 gap-[3px] rounded-[10px] p-[6px]" aria-hidden="true">
-        <span className="rounded-[2px] bg-on-brand/95" />
-        <span className="rounded-[2px] bg-on-brand/55" />
-        <span className="rounded-[2px] bg-on-brand/55" />
-        <span className="rounded-[2px] bg-on-brand/95" />
-      </span>
-      {!compact ? (
-        <span className="min-w-0 leading-tight">
-          <span className="block text-sm font-semibold tracking-tight text-ink">GritGrid</span>
-          <span className="block text-[10px] font-medium uppercase tracking-[0.16em] text-muted">Company Ops</span>
-        </span>
-      ) : null}
-    </Link>
-  );
-}
 
 function SidebarContent({
   pathname,
@@ -183,7 +158,20 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
         )}
       >
         <div className={cn("flex h-15 shrink-0 items-center border-b border-line/70 px-4", collapsed && "justify-center px-0")}>
-          <BrandMark compact={collapsed} />
+          <Link
+            href="/"
+            aria-label="GritGrid Dashboard home"
+            className={cn(
+              "flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+              collapsed && "justify-center",
+            )}
+          >
+            {collapsed ? (
+              <GritGridLogo variant="tile" size={38} />
+            ) : (
+              <GritGridLogo variant="full" size={36} subtitle="Company Ops" />
+            )}
+          </Link>
         </div>
         <SidebarContent pathname={pathname} collapsed={collapsed} />
         <div className={cn("shrink-0 border-t border-line/70 p-3", collapsed && "flex justify-center")}>
@@ -215,7 +203,7 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
           />
           <div className="sidebar-glow relative flex h-full w-[288px] max-w-[85vw] flex-col border-r border-line bg-sidebar shadow-pop animate-slide-in">
             <div className="flex h-15 shrink-0 items-center justify-between border-b border-line/70 px-4">
-              <BrandMark />
+              <GritGridLogo variant="full" size={36} subtitle="Company Ops" />
               <button
                 ref={mobileCloseRef}
                 type="button"
@@ -246,8 +234,16 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
 
+            <Link
+              href="/"
+              aria-label="GritGrid Dashboard home"
+              className="hidden shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender sm:flex md:hidden"
+            >
+              <GritGridLogo variant="tile" size={30} />
+            </Link>
+
             <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-xs md:flex">
-              <PanelLeft className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden="true" />
+              <GritGridLogo variant="mark" size={15} detail="simple" />
               <span className="text-muted">GritGrid</span>
               {trail.section ? (
                 <>
@@ -296,7 +292,10 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
 
         <footer className="border-t border-line/70 bg-sidebar/50 px-4 py-3 sm:px-6 lg:px-8">
           <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-2 text-[11px] text-faint">
-            <span>GritGrid Technologies · dashboard.gritgrid.in</span>
+            <span className="inline-flex items-center gap-1.5">
+              <GritGridLogo variant="mark" size={14} detail="simple" />
+              GritGrid Technologies · dashboard.gritgrid.in
+            </span>
             <span className="inline-flex items-center gap-1.5">
               <Badge tone="outline">v1.0</Badge>
               <span>{shell.dataMode === "live" ? "Connected workspace" : "Preview workspace — connect backend endpoints to go live"}</span>
