@@ -23,13 +23,13 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   return (
-    <nav aria-label="Primary" className="scroll-thin relative flex-1 overflow-y-auto px-3 pb-4 pt-3">
+    <nav aria-label="Primary" className="scroll-thin relative flex-1 overflow-y-auto px-2.5 pb-3 pt-2.5">
       {NAV_SECTIONS.map((section, sIdx) => (
-        <div key={section.label} className={cn(sIdx > 0 && "mt-5")}>
+        <div key={section.label} className={cn(sIdx > 0 && "mt-4")}>
           {!collapsed ? (
-            <p className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-faint">{section.label}</p>
+            <p className="px-2.5 pb-1.5 text-[9.5px] font-semibold uppercase tracking-[0.18em] text-faint">{section.label}</p>
           ) : (
-            sIdx > 0 && <div className="mx-auto mb-3 h-px w-8 bg-line/70" aria-hidden="true" />
+            sIdx > 0 && <div className="mx-auto mb-2.5 h-px w-7 bg-line/70" aria-hidden="true" />
           )}
           <ul className="space-y-0.5">
             {section.items.map((item) => {
@@ -44,32 +44,29 @@ function SidebarContent({
                     aria-label={collapsed ? item.label : undefined}
                     title={collapsed ? item.label : undefined}
                     className={cn(
-                      "group relative flex items-center gap-3 rounded-lg py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-                      collapsed ? "justify-center px-0" : "px-3",
+                      "group relative flex items-center gap-2.5 rounded-lg py-[7px] text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
+                      collapsed ? "justify-center px-0" : "px-2.5",
                       isActive
-                        ? "bg-gradient-to-r from-brand/25 via-brand/12 to-brand/5 text-lavender ring-1 ring-inset ring-brand/30"
-                        : "text-muted hover:bg-elevated/60 hover:text-ink",
+                        ? "bg-gradient-to-r from-brand/22 via-brand/8 to-transparent text-ink shadow-[inset_0_0_0_1px_rgba(155,123,247,0.2)]"
+                        : "text-muted hover:bg-white/[0.04] hover:text-ink",
                     )}
                   >
                     {isActive ? (
                       <span
-                        className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-lavender to-brand"
+                        className="absolute left-0 top-1/2 h-4.5 w-[2.5px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-teal via-lavender-blue to-brand"
                         aria-hidden="true"
                       />
                     ) : null}
                     <Icon
                       className={cn(
-                        "h-[18px] w-[18px] shrink-0 transition-colors",
-                        isActive ? "text-lavender" : "text-faint group-hover:text-lavender",
+                        "h-[17px] w-[17px] shrink-0 transition-colors",
+                        isActive ? "text-lavender" : "text-faint group-hover:text-lavender-blue",
                       )}
                       aria-hidden="true"
                     />
                     {!collapsed ? <span className="truncate">{item.label}</span> : null}
                     {isActive && !collapsed ? (
-                      <span
-                        className="ml-auto h-1.5 w-1.5 rounded-full bg-lavender shadow-[0_0_10px_rgba(210,193,255,0.85)]"
-                        aria-hidden="true"
-                      />
+                      <span className="ml-auto h-1.5 w-1.5 rounded-full bg-teal shadow-[0_0_10px_rgba(82,199,194,0.9)]" aria-hidden="true" />
                     ) : null}
                   </Link>
                 </li>
@@ -153,11 +150,11 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
       {/* Desktop sidebar */}
       <aside
         className={cn(
-          "sidebar-glow fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-line/80 bg-sidebar transition-[width] duration-200 lg:flex",
-          collapsed ? "w-[76px]" : "w-[264px]",
+          "sidebar-glow fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-line/60 bg-sidebar/85 backdrop-blur-2xl transition-[width] duration-200 lg:flex",
+          collapsed ? "w-[72px]" : "w-[248px]",
         )}
       >
-        <div className={cn("flex h-15 shrink-0 items-center border-b border-line/70 px-4", collapsed && "justify-center px-0")}>
+        <div className={cn("flex h-13 shrink-0 items-center border-b border-line/60 px-4", collapsed && "justify-center px-0")}>
           <Link
             href="/"
             aria-label="GritGrid Dashboard home"
@@ -167,22 +164,22 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
             )}
           >
             {collapsed ? (
-              <GritGridLogo variant="tile" size={38} />
+              <GritGridLogo variant="tile" size={34} />
             ) : (
-              <GritGridLogo variant="full" size={36} subtitle="Company Ops" />
+              <GritGridLogo variant="full" size={34} subtitle="Company Ops" />
             )}
           </Link>
         </div>
         <SidebarContent pathname={pathname} collapsed={collapsed} />
-        <div className={cn("shrink-0 border-t border-line/70 p-3", collapsed && "flex justify-center")}>
+        <div className={cn("shrink-0 border-t border-line/60 p-2.5", collapsed && "flex justify-center")}>
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-pressed={collapsed}
             className={cn(
-              "flex h-9 items-center gap-2.5 rounded-lg text-sm font-medium text-muted transition-colors hover:bg-elevated/70 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
-              collapsed ? "w-9 justify-center" : "w-full px-3",
+              "flex h-8.5 items-center gap-2.5 rounded-lg text-[12px] font-medium text-muted transition-colors hover:bg-white/[0.05] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar",
+              collapsed ? "w-8.5 justify-center" : "w-full px-2.5",
             )}
           >
             {collapsed ? <ChevronsRight className="h-4 w-4" aria-hidden="true" /> : <ChevronsLeft className="h-4 w-4" aria-hidden="true" />}
@@ -201,37 +198,37 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
             onClick={closeMobile}
             className="absolute inset-0 cursor-default bg-canvas/80 backdrop-blur-sm"
           />
-          <div className="sidebar-glow relative flex h-full w-[288px] max-w-[85vw] flex-col border-r border-line bg-sidebar shadow-pop animate-slide-in">
-            <div className="flex h-15 shrink-0 items-center justify-between border-b border-line/70 px-4">
-              <GritGridLogo variant="full" size={36} subtitle="Company Ops" />
+          <div className="sidebar-glow relative flex h-full w-[272px] max-w-[85vw] flex-col border-r border-line/70 bg-sidebar shadow-pop animate-slide-in">
+            <div className="flex h-13 shrink-0 items-center justify-between border-b border-line/60 px-4">
+              <GritGridLogo variant="full" size={34} subtitle="Company Ops" />
               <button
                 ref={mobileCloseRef}
                 type="button"
                 onClick={closeMobile}
                 aria-label="Close navigation"
-                className="flex h-8 w-8 items-center justify-center rounded-lg border border-line/70 text-muted transition-colors hover:border-brand/40 hover:bg-elevated hover:text-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 text-muted transition-colors hover:border-brand/40 hover:bg-white/[0.06] hover:text-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
             <SidebarContent pathname={pathname} collapsed={false} onNavigate={closeMobile} />
-            <div className="border-t border-line/70 px-4 py-3 text-[11px] text-faint">GritGrid Company Dashboard</div>
+            <div className="border-t border-line/60 px-4 py-2.5 text-[10.5px] text-faint">GritGrid Company Dashboard</div>
           </div>
         </div>
       ) : null}
 
-      <div className={cn("flex min-h-dvh flex-col transition-[padding] duration-200", collapsed ? "lg:pl-[76px]" : "lg:pl-[264px]")}>
-        <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/80 backdrop-blur-xl supports-[backdrop-filter]:bg-canvas/70">
-          <div className="flex h-15 items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
+      <div className={cn("flex min-h-dvh flex-col transition-[padding] duration-200", collapsed ? "lg:pl-[72px]" : "lg:pl-[248px]")}>
+        <header className="glass-header sticky top-0 z-30 border-b border-line/60">
+          <div className="flex h-13 items-center gap-2 px-3.5 sm:gap-2.5 sm:px-5 lg:px-6">
             <button
               ref={mobileTriggerRef}
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation"
               aria-expanded={mobileOpen}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line/80 bg-surface/60 text-muted transition-colors hover:border-brand/40 hover:bg-elevated hover:text-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender lg:hidden"
+              className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] text-muted transition-colors hover:border-brand/40 hover:bg-white/[0.06] hover:text-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender lg:hidden"
             >
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
 
             <Link
@@ -239,16 +236,16 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
               aria-label="GritGrid Dashboard home"
               className="hidden shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender sm:flex md:hidden"
             >
-              <GritGridLogo variant="tile" size={30} />
+              <GritGridLogo variant="tile" size={28} />
             </Link>
 
-            <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-xs md:flex">
-              <GritGridLogo variant="mark" size={15} detail="simple" />
-              <span className="text-muted">GritGrid</span>
+            <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1.5 text-[11.5px] md:flex">
+              <GritGridLogo variant="mark" size={14} detail="simple" />
+              <span className="text-faint">GritGrid</span>
               {trail.section ? (
                 <>
                   <span className="text-line-strong" aria-hidden="true">/</span>
-                  <span className="hidden truncate text-muted xl:inline">{trail.section}</span>
+                  <span className="hidden truncate text-faint xl:inline">{trail.section}</span>
                 </>
               ) : null}
               <span className="text-line-strong" aria-hidden="true">/</span>
@@ -260,17 +257,17 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
               onClick={() => setSearchOpen(true)}
               aria-label="Search workspace"
               aria-haspopup="dialog"
-              className="group flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-lg border border-line/80 bg-surface/70 px-3 text-left text-sm text-faint transition-colors hover:border-brand/40 hover:bg-elevated hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender sm:max-w-md md:ml-2"
+              className="group flex h-8.5 min-w-0 flex-1 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.035] px-2.5 text-left text-[12.5px] text-faint transition-colors hover:border-brand/40 hover:bg-white/[0.06] hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender sm:max-w-sm md:ml-2"
             >
-              <Search className="h-4 w-4 shrink-0 text-muted transition-colors group-hover:text-lavender" aria-hidden="true" />
+              <Search className="h-3.5 w-3.5 shrink-0 text-muted transition-colors group-hover:text-lavender" aria-hidden="true" />
               <span className="truncate">Search workspace…</span>
-              <kbd className="ml-auto hidden shrink-0 items-center rounded border border-line bg-elevated px-1.5 py-0.5 font-mono text-[10px] text-muted md:inline-flex">
+              <kbd className="ml-auto hidden shrink-0 items-center rounded border border-white/10 bg-white/[0.05] px-1.5 py-px font-mono text-[10px] text-muted md:inline-flex">
                 ⌘K
               </kbd>
             </button>
 
-            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-              <span className="hidden items-center gap-1.5 whitespace-nowrap text-xs text-muted xl:flex">
+            <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+              <span className="hidden items-center gap-1.5 whitespace-nowrap text-[11.5px] text-muted xl:flex">
                 <CalendarDays className="h-3.5 w-3.5 text-faint" aria-hidden="true" />
                 {shell.today}
               </span>
@@ -286,14 +283,14 @@ export function AppShell({ shell, children }: { shell: ShellData; children: Reac
           </div>
         </header>
 
-        <main id="main-content" className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-          <div className="mx-auto w-full max-w-[1400px]">{children}</div>
+        <main id="main-content" className="flex-1 px-3.5 py-5 sm:px-5 lg:px-6 lg:py-6">
+          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
         </main>
 
-        <footer className="border-t border-line/70 bg-sidebar/50 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-2 text-[11px] text-faint">
+        <footer className="border-t border-line/50 bg-sidebar/40 px-3.5 py-2.5 sm:px-5 lg:px-6">
+          <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2 text-[10.5px] text-faint">
             <span className="inline-flex items-center gap-1.5">
-              <GritGridLogo variant="mark" size={14} detail="simple" />
+              <GritGridLogo variant="mark" size={13} detail="simple" />
               GritGrid Technologies · dashboard.gritgrid.in
             </span>
             <span className="inline-flex items-center gap-1.5">

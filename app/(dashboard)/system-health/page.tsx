@@ -34,27 +34,27 @@ export default async function SystemHealthPage() {
         <PreviewNotice reason={health.message} endpoint={ENDPOINTS.health} checkedAt={health.checkedAt} />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Backend API"
           value={HEALTH_LABEL[health.status]}
           hint={health.reachable ? `HTTP ${health.httpStatus} · ${health.endpoint}` : health.message}
           icon={<Server className="h-4 w-4" aria-hidden="true" />}
-          tone={health.status === "healthy" ? "brand" : health.status === "unknown" ? "neutral" : "danger"}
+          tone={health.status === "healthy" ? "emerald" : health.status === "unknown" ? "neutral" : "coral"}
         />
         <StatCard
           label="Database (reported)"
           value={HEALTH_LABEL[dbStatus]}
           hint="Component state reported in the backend health payload"
           icon={<Database className="h-4 w-4" aria-hidden="true" />}
-          tone={dbStatus === "healthy" ? "brand" : dbStatus === "unknown" ? "neutral" : dbStatus === "degraded" ? "warn" : "danger"}
+          tone={dbStatus === "healthy" ? "emerald" : dbStatus === "unknown" ? "neutral" : dbStatus === "degraded" ? "gold" : "coral"}
         />
         <StatCard
           label="Probe latency"
           value={health.latencyMs !== null ? `${health.latencyMs} ms` : "—"}
           hint="Measured on the server during this request"
           icon={<Timer className="h-4 w-4" aria-hidden="true" />}
-          tone="navy"
+          tone="lavender"
         />
         <StatCard
           label="Last checked"

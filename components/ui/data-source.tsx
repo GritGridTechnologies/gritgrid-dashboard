@@ -1,5 +1,6 @@
 import { Database, FlaskConical, Radio } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import type { DataSource } from "@/lib/services/types";
 
 /**
@@ -50,22 +51,32 @@ export function PreviewNotice({
   checkedAt?: string;
   className?: string;
 }) {
+  const summary = `${reason ?? "This backend endpoint is not available yet."} Sample records for layout review.`;
+  const disclaimer = `${summary} Not real company data.`;
+  const checked = checkedAt
+    ? new Date(checkedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })
+    : undefined;
+
   return (
-    <div className={className}>
-      <div className="flex flex-wrap items-start gap-x-3 gap-y-1.5 rounded-xl border border-accent/25 bg-info-soft/60 px-4 py-3 text-xs leading-relaxed text-ink">
-        <span className="inline-flex items-center gap-1.5 font-semibold text-lavender">
-          <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-          Preview data
-        </span>
-        <span className="text-muted">
-          {reason ?? "This backend endpoint is not available yet."} Records below are sample data for layout review, not real company data.
-        </span>
-        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-faint">
-          <Database className="h-3 w-3" aria-hidden="true" />
-          Expected endpoint: {endpoint}
-          {checkedAt ? ` · checked ${new Date(checkedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" })} IST` : ""}
-        </span>
-      </div>
+    <div
+      className={cn(
+        "glass-panel flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border border-lavender-blue/15 px-3 py-2 text-[11.5px] leading-5",
+        className,
+      )}
+    >
+      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-lavender-blue/12 px-2 py-0.5 text-[10.5px] font-semibold text-lavender-blue ring-1 ring-inset ring-lavender-blue/25">
+        <FlaskConical className="h-3 w-3" aria-hidden="true" />
+        Preview data
+      </span>
+      <span className="min-w-0 flex-1 basis-56 truncate text-muted" title={disclaimer}>
+        {summary}
+      </span>
+      <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[10.5px] text-faint">
+        <Database className="h-3 w-3" aria-hidden="true" />
+        <span className="hidden sm:inline">Expected endpoint:</span>
+        {endpoint}
+        {checked ? ` · checked ${checked} IST` : ""}
+      </span>
     </div>
   );
 }

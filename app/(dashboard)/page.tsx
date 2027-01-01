@@ -35,7 +35,7 @@ export const metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
 
 const INLINE_LINK =
-  "inline-flex items-center gap-1 rounded text-xs font-semibold text-accent transition-colors hover:text-lavender hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
+  "inline-flex items-center gap-1 rounded text-xs font-semibold text-lavender-blue transition-colors hover:text-lavender hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 export default async function OverviewPage() {
   const data = await getOverview();
@@ -43,9 +43,23 @@ export default async function OverviewPage() {
   const hasPreview = data.provenance.some((p) => p.source === "preview");
   const now = new Date();
 
+  const attendancePoints = data.charts.attendanceTrend.slice(-10).map((point) => point.presentPct);
+  const latestAttendance = attendancePoints[attendancePoints.length - 1];
+  const priorAttendance = attendancePoints[attendancePoints.length - 2];
+  const attendanceDelta =
+    latestAttendance !== undefined && priorAttendance !== undefined
+      ? {
+          value: `${Math.abs(latestAttendance - priorAttendance).toFixed(1)} pts`,
+          direction: latestAttendance >= priorAttendance ? ("up" as const) : ("down" as const),
+          isGood: latestAttendance >= priorAttendance,
+        }
+      : undefined;
+  const workforceActivePct = metrics.workforce.total ? (metrics.workforce.active / metrics.workforce.total) * 100 : 0;
+  const tasksCompletedPct = metrics.tasks.open + metrics.tasks.done ? (metrics.tasks.done / (metrics.tasks.open + metrics.tasks.done)) * 100 : 0;
+
   return (
-    <div className="space-y-6">
-      <section className="hero-surface relative overflow-hidden rounded-2xl border border-line p-5 shadow-card sm:p-6">
+    <div className="space-y-5">
+      <section className="hero-surface relative overflow-hidden rounded-2xl border border-white/[0.06] p-4 shadow-card sm:p-5">
         <PageHeader
           eyebrow="Company operations"
           title="Overview"
@@ -53,7 +67,7 @@ export default async function OverviewPage() {
           badge={hasPreview ? <DataSourceBadge source="preview" reason={data.previewReasons[0]} /> : <DataSourceBadge source="live" />}
           actions={
             <Link href="/system-health" className={buttonClasses("secondary", "md")}>
-              <HeartPulse className="h-4 w-4 text-accent" aria-hidden="true" />
+              <HeartPulse className="h-4 w-4 text-teal" aria-hidden="true" />
               System health
             </Link>
           }
@@ -68,22 +82,26 @@ export default async function OverviewPage() {
         />
       ) : null}
 
-      <section aria-label="Key metrics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Key metrics" className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           href="/employees"
           label="Workforce"
           value={formatNumber(metrics.workforce.active)}
           hint={`active of ${metrics.workforce.total} · ${metrics.workforce.departments} departments · ${metrics.workforce.onLeave} on leave`}
           icon={<Users className="h-4 w-4" aria-hidden="true" />}
-          tone="navy"
+          tone="lavender"
+          meter={workforceActivePct}
         />
         <StatCard
           href="/attendance"
           label="Attendance today"
           value={formatPercent(metrics.attendance.presentPct, 1)}
-          hint={`${metrics.attendance.present} present · ${metrics.attendance.late} late · ${metrics.attendance.absent} absent · ${metrics.attendance.leave} on leave`}
+          hint={`vs prior day · ${metrics.attendance.present} present · ${metrics.attendance.late} late · ${metrics.attendance.absent} absent · ${metrics.attendance.leave} on leave`}
           icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
-          tone={metrics.attendance.presentPct >= 90 ? "brand" : "warn"}
+          tone={metrics.attendance.presentPct >= 90 ? "emerald" : "gold"}
+          trend={attendancePoints}
+          delta={attendanceDelta}
+          meter={metrics.attendance.presentPct}
         />
         <StatCard
           href="/inquiries"
@@ -91,7 +109,7 @@ export default async function OverviewPage() {
           value={formatNumber(metrics.inquiries.open)}
           hint={`${metrics.inquiries.fresh} new awaiting triage`}
           icon={<Inbox className="h-4 w-4" aria-hidden="true" />}
-          tone="brand"
+          tone="teal"
         />
         <StatCard
           href="/projects"
@@ -99,7 +117,8 @@ export default async function OverviewPage() {
           value={formatNumber(metrics.projects.active)}
           hint={`${metrics.projects.atRisk} at risk · ${metrics.projects.onHold} on hold · avg ${metrics.projects.avgProgress}% complete`}
           icon={<FolderKanban className="h-4 w-4" aria-hidden="true" />}
-          tone={metrics.projects.atRisk > 0 ? "warn" : "brand"}
+          tone={metrics.projects.atRisk > 0 ? "gold" : "lavender"}
+          meter={metrics.projects.avgProgress}
         />
         <StatCard
           href="/tasks"
@@ -107,15 +126,16 @@ export default async function OverviewPage() {
           value={formatNumber(metrics.tasks.open)}
           hint={`${metrics.tasks.overdue} overdue · ${metrics.tasks.done} completed`}
           icon={<ListChecks className="h-4 w-4" aria-hidden="true" />}
-          tone={metrics.tasks.overdue > 0 ? "warn" : "brand"}
+          tone={metrics.tasks.overdue > 0 ? "coral" : "teal"}
+          meter={tasksCompletedPct}
         />
         <StatCard
           href="/whatsapp"
-          label="WhatsApp conversations"
+          label="WhatsApp open"
           value={formatNumber(metrics.whatsapp.open)}
-          hint={`open or pending · ${metrics.whatsapp.unread} unread · ${metrics.whatsapp.failed} failed sends`}
+          hint={`conversations open or pending · ${metrics.whatsapp.unread} unread · ${metrics.whatsapp.failed} failed sends`}
           icon={<MessageCircle className="h-4 w-4" aria-hidden="true" />}
-          tone={metrics.whatsapp.failed > 0 ? "warn" : "brand"}
+          tone={metrics.whatsapp.failed > 0 ? "coral" : "emerald"}
         />
         <StatCard
           href="/approvals"
@@ -123,7 +143,7 @@ export default async function OverviewPage() {
           value={formatNumber(metrics.approvals.pending)}
           hint={`${metrics.approvals.highRisk} high risk awaiting decision`}
           icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
-          tone={metrics.approvals.highRisk > 0 ? "warn" : "brand"}
+          tone={metrics.approvals.highRisk > 0 ? "coral" : metrics.approvals.pending > 0 ? "gold" : "neutral"}
         />
         <StatCard
           href="/system-health"
@@ -135,11 +155,11 @@ export default async function OverviewPage() {
               : health.message
           }
           icon={<HeartPulse className="h-4 w-4" aria-hidden="true" />}
-          tone={health.status === "healthy" ? "brand" : health.status === "unknown" ? "neutral" : "danger"}
+          tone={health.status === "healthy" ? "emerald" : health.status === "unknown" ? "neutral" : "coral"}
         />
       </section>
 
-      <section aria-label="Operational charts" className="grid gap-4 lg:grid-cols-3">
+      <section aria-label="Operational charts" className="grid gap-3.5 lg:grid-cols-3">
         <ChartCard
           className="lg:col-span-2"
           title="Attendance rate trend"
@@ -215,7 +235,7 @@ export default async function OverviewPage() {
               ))}
             </ul>
             {health.reachable ? (
-              <p className="rounded-lg border border-success/25 bg-success-soft/60 px-3 py-2 text-xs leading-relaxed text-muted">
+              <p className="rounded-lg border border-success/20 bg-success/[0.07] px-3 py-2 text-xs leading-relaxed text-muted">
                 Live check: <span className="font-mono text-ink">{health.endpoint}</span> responded HTTP {health.httpStatus} in {health.latencyMs} ms.
               </p>
             ) : null}
@@ -223,7 +243,7 @@ export default async function OverviewPage() {
         </Card>
       </section>
 
-      <section aria-label="Activity and attention" className="grid gap-4 lg:grid-cols-3">
+      <section aria-label="Activity and attention" className="grid gap-3.5 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader
             title="Recent company activity"
@@ -236,11 +256,11 @@ export default async function OverviewPage() {
           />
           <CardContent className="p-0">
             {data.activity.length === 0 ? (
-              <p className="px-5 py-8 text-center text-sm text-muted">No activity recorded yet.</p>
+              <p className="px-4 py-8 text-center text-sm text-muted">No activity recorded yet.</p>
             ) : (
               <ul className="divide-y divide-line">
                 {data.activity.map((event) => (
-                  <li key={event.id} className="flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-elevated/40">
+                  <li key={event.id} className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03]">
                     <span className="mt-1.5">
                       <StatusDot tone={ACTIVITY_STATUS_TONE[event.status]} />
                     </span>
@@ -270,7 +290,7 @@ export default async function OverviewPage() {
           />
           <CardContent className="p-0">
             {data.attention.length === 0 ? (
-              <div className="flex flex-col items-center px-5 py-10 text-center">
+              <div className="flex flex-col items-center px-4 py-10 text-center">
                 <Activity className="h-5 w-5 text-accent" aria-hidden="true" />
                 <p className="mt-3 text-sm font-medium text-ink">No open attention items</p>
                 <p className="mt-1 text-xs text-muted">Projects, tasks, messaging and health look clear.</p>
@@ -281,7 +301,7 @@ export default async function OverviewPage() {
                   <li key={item.id}>
                     <Link
                       href={item.href}
-                      className="group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-elevated/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lavender"
+                      className="group flex items-start gap-3 px-4 py-3 transition-colors hover:bg-white/[0.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-lavender"
                     >
                       <span className="mt-1">
                         <CircleAlert

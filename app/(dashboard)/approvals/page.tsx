@@ -37,10 +37,10 @@ export default async function ApprovalsPage() {
         <PreviewNotice reason={approvals.reason} endpoint={ENDPOINTS.approvals} checkedAt={approvals.checkedAt} />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Pending decisions" value={pending.length} hint={`${data.length} total requests`} icon={<Clock3 className="h-4 w-4" aria-hidden="true" />} tone={pending.length > 0 ? "warn" : "neutral"} />
         <StatCard label="High risk pending" value={highRisk.length} hint="Needs senior review" icon={<ShieldAlert className="h-4 w-4" aria-hidden="true" />} tone={highRisk.length > 0 ? "danger" : "neutral"} />
-        <StatCard label="Approved" value={approved.length} hint="Recorded decisions" icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />} tone="brand" />
+        <StatCard label="Approved" value={approved.length} hint="Recorded decisions" icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />} tone="emerald" />
         <StatCard label="Rejected" value={rejected.length} hint="With documented reasons" icon={<XCircle className="h-4 w-4" aria-hidden="true" />} tone="neutral" />
       </div>
 

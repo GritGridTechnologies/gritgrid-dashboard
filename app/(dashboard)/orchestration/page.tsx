@@ -56,11 +56,11 @@ export default async function OrchestrationPage({
         <PreviewNotice reason={runs.reason} endpoint={ENDPOINTS.orchestrationRuns} checkedAt={runs.checkedAt} />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Runs" value={data.length} hint={`${active} active · ${completed.length} succeeded`} icon={<Activity className="h-4 w-4" aria-hidden="true" />} tone="navy" />
-        <StatCard label="Success rate" value={`${successRate}%`} hint="Completed without failure" icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />} tone={successRate >= 80 ? "brand" : "warn"} />
+        <StatCard label="Success rate" value={`${successRate}%`} hint="Completed without failure" icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />} tone={successRate >= 80 ? "emerald" : "gold"} />
         <StatCard label="Failed runs" value={failed} hint={failed > 0 ? "Inspect error details and retry policy" : "No failures in the window"} icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />} tone={failed > 0 ? "danger" : "neutral"} />
-        <StatCard label="Average duration" value={avgDuration !== null ? formatDuration(avgDuration) : "—"} hint="Successful runs only" icon={<Clock3 className="h-4 w-4" aria-hidden="true" />} tone="neutral" />
+        <StatCard label="Average duration" value={avgDuration !== null ? formatDuration(avgDuration) : "—"} hint="Successful runs only" icon={<Clock3 className="h-4 w-4" aria-hidden="true" />} tone="teal" />
       </div>
 
       <section aria-label="Queues" className="rounded-xl border border-line bg-surface p-4 card-shadow">

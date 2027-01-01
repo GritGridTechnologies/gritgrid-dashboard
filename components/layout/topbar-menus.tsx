@@ -32,7 +32,7 @@ function MenuPanel({ children, align = "right" }: { children: ReactNode; align?:
   return (
     <div
       className={cn(
-        "absolute top-[calc(100%+8px)] z-50 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-line bg-surface shadow-pop animate-rise ring-1 ring-brand/10",
+        "panel-sheen absolute top-[calc(100%+8px)] z-50 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-line/80 bg-surface shadow-pop animate-rise ring-1 ring-white/[0.04]",
         align === "right" ? "right-0" : "left-0",
       )}
     >
@@ -55,10 +55,10 @@ export function NotificationsMenu({ notifications }: { notifications: ShellData[
         aria-label={`Notifications${notifications.length ? `, ${notifications.length} items` : ""}`}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+          "relative flex h-8.5 w-8.5 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
           open
-            ? "border-brand/40 bg-elevated text-lavender"
-            : "border-line/80 bg-surface/60 text-muted hover:border-brand/40 hover:bg-elevated hover:text-lavender",
+            ? "border-brand/40 bg-white/[0.07] text-lavender"
+            : "border-white/10 bg-white/[0.03] text-muted hover:border-brand/40 hover:bg-white/[0.06] hover:text-lavender",
         )}
       >
         <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -129,10 +129,10 @@ export function ProfileMenu({ session }: { session: ShellData["session"] }) {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+          "flex items-center gap-2 rounded-lg border px-1.5 py-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
           open
-            ? "border-brand/40 bg-elevated"
-            : "border-line/80 bg-surface/60 hover:border-brand/40 hover:bg-elevated",
+            ? "border-brand/40 bg-white/[0.07]"
+            : "border-white/10 bg-white/[0.03] hover:border-brand/40 hover:bg-white/[0.06]",
         )}
       >
         {session.authenticated ? (

@@ -18,7 +18,7 @@ export function ChartCard({
   return (
     <Card className={cn("flex flex-col", className)}>
       <CardHeader title={title} description={description} action={action} />
-      <CardContent className="flex-1 pt-4">{children}</CardContent>
+      <CardContent className="flex-1 pt-3">{children}</CardContent>
     </Card>
   );
 }

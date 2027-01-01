@@ -18,7 +18,7 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-xl border border-dashed border-line-strong bg-surface-2/50 px-6 py-12 text-center", className)}>
+    <div className={cn("glass-panel flex flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong/80 px-6 py-12 text-center", className)}>
       <div className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-elevated text-accent">
         {icon ?? <Inbox className="h-5 w-5" aria-hidden="true" />}
       </div>
@@ -86,14 +86,14 @@ export function PageSkeleton() {
         <Skeleton className="h-7 w-56" />
         <Skeleton className="h-4 w-96 max-w-full" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 rounded-xl" />
+          <Skeleton key={i} className="h-30 rounded-2xl" />
         ))}
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-72 rounded-xl" />
-        <Skeleton className="h-72 rounded-xl" />
+      <div className="grid gap-3.5 lg:grid-cols-2">
+        <Skeleton className="h-72 rounded-2xl" />
+        <Skeleton className="h-72 rounded-2xl" />
       </div>
     </div>
   );
@@ -101,7 +101,7 @@ export function PageSkeleton() {
 
 export function TableSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <div className="space-y-2 rounded-xl border border-line bg-surface p-5" aria-busy="true" aria-label="Loading table">
+    <div className="glass-panel space-y-2 rounded-2xl border border-line/70 p-4" aria-busy="true" aria-label="Loading table">
       <Skeleton className="h-8 w-full" />
       {Array.from({ length: rows }).map((_, i) => (
         <Skeleton key={i} className="h-10 w-full" />

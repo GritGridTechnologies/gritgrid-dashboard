@@ -1,68 +1,80 @@
 @import "tailwindcss";
 
 @theme {
-  /* Core surfaces */
-  --color-canvas: #100d19;
-  --color-sidebar: #151020;
-  --color-surface: #1c1729;
-  --color-surface-2: #241d35;
-  --color-elevated: #2b2240;
-  --color-line: #382c4d;
-  --color-line-strong: #4b3c68;
+  /* Core purple-charcoal surfaces */
+  --color-canvas: #0e0b15;
+  --color-sidebar: #130f1d;
+  --color-surface: #191425;
+  --color-surface-2: #211a31;
+  --color-elevated: #2a2240;
+  --color-line: #2f2742;
+  --color-line-strong: #4a3e63;
 
   /* Typography */
-  --color-ink: #f6f2fc;
-  --color-muted: #a69bb8;
-  --color-faint: #766c87;
+  --color-ink: #f5f1fb;
+  --color-muted: #a79cb9;
+  --color-faint: #776d8a;
 
   /* Primary purple system */
-  --color-brand: #9565f5;
-  --color-brand-hover: #a77cf9;
-  --color-brand-strong: #d2c1ff;
-  --color-brand-soft: #2a2145;
-  --color-accent: #b18aff;
-  --color-lavender: #d2c1ff;
+  --color-brand: #9b7bf7;
+  --color-brand-hover: #ad90fa;
+  --color-brand-strong: #d6c8ff;
+  --color-brand-soft: #251c42;
+  --color-accent: #b9a3ff;
+  --color-lavender: #d6c8ff;
   --color-on-brand: #ffffff;
 
-  /* Legacy "navy" tokens now map to elevated purple surfaces */
-  --color-navy: #2b2240;
-  --color-navy-2: #35294f;
-  --color-navy-3: #b18aff;
-  --color-on-navy: #f6f2fc;
-  --color-on-navy-muted: #a69bb8;
+  /* Accent family: gold, teal, emerald, coral, lavender-blue */
+  --color-gold: #f1c06c;
+  --color-gold-soft: #382d1a;
+  --color-teal: #52c7c2;
+  --color-teal-soft: #12302e;
+  --color-emerald: #48d597;
+  --color-emerald-soft: #13302a;
+  --color-coral: #f98d7c;
+  --color-coral-soft: #3b2027;
+  --color-lavender-blue: #96a6ff;
+  --color-lavender-blue-soft: #1e2445;
 
-  /* Status colors */
-  --color-success: #4fd1a1;
-  --color-success-soft: #16332b;
-  --color-warn: #f0b45e;
-  --color-warn-soft: #3a2d1c;
-  --color-danger: #f27a83;
-  --color-danger-soft: #3b1f2a;
-  --color-info: #c3abff;
-  --color-info-soft: #2a2342;
-  --color-progress: #7aa7ff;
-  --color-progress-soft: #1e2a47;
+  /* Legacy "navy" tokens now map to elevated purple surfaces */
+  --color-navy: #2a2240;
+  --color-navy-2: #34294e;
+  --color-navy-3: #96a6ff;
+  --color-on-navy: #f5f1fb;
+  --color-on-navy-muted: #a79cb9;
+
+  /* Semantic status colors (gold / emerald / coral / lavender / lavender-blue) */
+  --color-success: #48d597;
+  --color-success-soft: #12302a;
+  --color-warn: #f1c06c;
+  --color-warn-soft: #362c1a;
+  --color-danger: #f98d7c;
+  --color-danger-soft: #3a2027;
+  --color-info: #c9b8ff;
+  --color-info-soft: #231b3c;
+  --color-progress: #96a6ff;
+  --color-progress-soft: #1d2344;
 
   /* WhatsApp module (shared tokens) */
-  --color-wa-bg: #100d19;
-  --color-wa-sidebar: #151020;
-  --color-wa-chat: #1c1729;
-  --color-wa-panel: #211a30;
-  --color-wa-elevated: #2b2240;
-  --color-wa-accent: #a77bfa;
-  --color-wa-accent-strong: #c4a6ff;
-  --color-wa-text: #f6f2fc;
-  --color-wa-secondary: #a69bb8;
-  --color-wa-muted: #8d81a3;
-  --color-wa-border: #382c4d;
-  --color-wa-border-strong: #4b3c68;
-  --color-wa-incoming: #30283d;
-  --color-wa-outgoing: #6741a5;
+  --color-wa-bg: #0e0b15;
+  --color-wa-sidebar: #130f1d;
+  --color-wa-chat: #191425;
+  --color-wa-panel: #1d1730;
+  --color-wa-elevated: #2a2240;
+  --color-wa-accent: #a385fb;
+  --color-wa-accent-strong: #c8b5ff;
+  --color-wa-text: #f5f1fb;
+  --color-wa-secondary: #a79cb9;
+  --color-wa-muted: #8b81a0;
+  --color-wa-border: #2f2742;
+  --color-wa-border-strong: #4a3e63;
+  --color-wa-incoming: #2b2440;
+  --color-wa-outgoing: #5e44a6;
 
   /* Elevation */
-  --shadow-card: 0 1px 2px rgba(6, 4, 12, 0.45), 0 14px 34px -22px rgba(6, 4, 12, 0.9);
-  --shadow-glow: 0 0 0 1px rgba(149, 101, 245, 0.22), 0 18px 40px -18px rgba(149, 101, 245, 0.5);
-  --shadow-pop: 0 24px 60px -18px rgba(4, 2, 9, 0.85), 0 0 0 1px rgba(149, 101, 245, 0.08);
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 18px 38px -26px rgba(2, 1, 6, 0.95);
+  --shadow-glow: 0 0 0 1px rgba(155, 123, 247, 0.24), 0 22px 48px -24px rgba(155, 123, 247, 0.5);
+  --shadow-pop: 0 30px 70px -24px rgba(2, 1, 6, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.05);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -83,8 +95,9 @@
   body {
     background-color: var(--color-canvas);
     background-image:
-      radial-gradient(900px 480px at 78% -8%, rgba(149, 101, 245, 0.09), transparent 62%),
-      radial-gradient(700px 420px at -6% 108%, rgba(149, 101, 245, 0.05), transparent 60%);
+      radial-gradient(1100px 520px at 82% -12%, rgba(155, 123, 247, 0.11), transparent 60%),
+      radial-gradient(760px 480px at -8% 106%, rgba(82, 199, 194, 0.06), transparent 62%),
+      radial-gradient(620px 420px at 46% 124%, rgba(241, 192, 108, 0.035), transparent 70%);
     background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -99,14 +112,14 @@
   }
 
   ::selection {
-    background-color: rgba(149, 101, 245, 0.4);
+    background-color: rgba(155, 123, 247, 0.38);
     color: var(--color-ink);
   }
 
   select option,
   select optgroup {
-    background-color: #1c1729;
-    color: #f6f2fc;
+    background-color: #191425;
+    color: #f5f1fb;
   }
 
   input[type="date"],
@@ -127,16 +140,63 @@
     box-shadow: var(--shadow-card);
   }
 
+  /* Frosted purple-charcoal panel used by cards and drawers */
+  .glass-panel {
+    background-color: rgba(23, 18, 35, 0.62);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.006) 36%, rgba(0, 0, 0, 0.06));
+    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    backdrop-filter: blur(14px) saturate(125%);
+  }
+
   .panel-sheen {
-    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.032), rgba(255, 255, 255, 0) 38%);
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 40%);
+  }
+
+  /* Sticky top bar */
+  .glass-header {
+    background-color: rgba(14, 11, 21, 0.7);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  /* Glass KPI tile, tinted by the --kpi accent set on the element */
+  .kpi-card {
+    background-color: rgba(23, 18, 35, 0.66);
+    background-image:
+      radial-gradient(120% 100% at 100% 0%, color-mix(in oklab, var(--kpi, #9b7bf7) 20%, transparent), transparent 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.008) 42%, rgba(0, 0, 0, 0.08));
+    -webkit-backdrop-filter: blur(16px) saturate(130%);
+    backdrop-filter: blur(16px) saturate(130%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 44px -28px rgba(2, 1, 6, 0.9);
+    transition:
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.22s ease,
+      box-shadow 0.22s ease;
+  }
+
+  a.kpi-card:hover,
+  a.kpi-card:focus-visible {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 26px 56px -26px color-mix(in oklab, var(--kpi, #9b7bf7) 62%, transparent);
+  }
+
+  .kpi-icon {
+    background: color-mix(in oklab, var(--kpi, #9b7bf7) 17%, transparent);
+    color: var(--kpi, #b9a3ff);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--kpi, #9b7bf7) 34%, transparent),
+      0 8px 18px -10px color-mix(in oklab, var(--kpi, #9b7bf7) 70%, transparent);
   }
 
   .hero-surface {
-    background-color: var(--color-surface);
+    background-color: #171124;
     background-image:
-      radial-gradient(110% 160% at 0% 0%, rgba(149, 101, 245, 0.22), transparent 52%),
-      radial-gradient(80% 140% at 100% 0%, rgba(177, 138, 255, 0.1), transparent 55%),
-      linear-gradient(180deg, rgba(43, 34, 64, 0.5), rgba(28, 23, 41, 0.9));
+      radial-gradient(120% 150% at 0% 0%, rgba(155, 123, 247, 0.2), transparent 55%),
+      radial-gradient(90% 130% at 100% 0%, rgba(82, 199, 194, 0.1), transparent 58%),
+      linear-gradient(180deg, rgba(42, 34, 64, 0.55), rgba(23, 17, 36, 0.92));
   }
 
   .hero-surface::before {
@@ -144,18 +204,18 @@
     position: absolute;
     inset: 0 0 auto 0;
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(210, 193, 255, 0.55) 18%, rgba(149, 101, 245, 0.5) 55%, transparent);
+    background: linear-gradient(90deg, transparent, rgba(214, 200, 255, 0.5) 16%, rgba(82, 199, 194, 0.4) 48%, transparent 82%);
     pointer-events: none;
   }
 
   .sidebar-glow {
     background-image:
-      radial-gradient(120% 44% at 50% 0%, rgba(149, 101, 245, 0.18), transparent 72%),
-      radial-gradient(100% 30% at 50% 100%, rgba(149, 101, 245, 0.08), transparent 70%);
+      radial-gradient(120% 40% at 50% 0%, rgba(155, 123, 247, 0.16), transparent 72%),
+      radial-gradient(100% 26% at 50% 100%, rgba(82, 199, 194, 0.07), transparent 70%);
   }
 
   .brand-tile-shadow {
-    filter: drop-shadow(0 4px 10px rgba(6, 4, 12, 0.55)) drop-shadow(0 0 14px rgba(16, 92, 135, 0.18));
+    filter: drop-shadow(0 4px 10px rgba(4, 2, 10, 0.55)) drop-shadow(0 0 14px rgba(16, 92, 135, 0.18));
   }
 
   .brand-mark-glow {
@@ -182,21 +242,21 @@
   }
 
   .dot-grid {
-    background-image: radial-gradient(rgba(210, 193, 255, 0.14) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(150, 166, 255, 0.14) 1px, transparent 1px);
     background-size: 18px 18px;
   }
 
   .wa-chat-backdrop {
     background-color: var(--color-wa-chat);
     background-image:
-      radial-gradient(rgba(167, 123, 250, 0.075) 1px, transparent 1.2px),
-      radial-gradient(120% 85% at 50% 0%, rgba(103, 65, 165, 0.14), transparent 62%),
-      radial-gradient(90% 70% at 100% 100%, rgba(167, 123, 250, 0.06), transparent 60%);
+      radial-gradient(rgba(163, 133, 251, 0.075) 1px, transparent 1.2px),
+      radial-gradient(120% 85% at 50% 0%, rgba(94, 68, 166, 0.14), transparent 62%),
+      radial-gradient(90% 70% at 100% 100%, rgba(82, 199, 194, 0.05), transparent 60%);
     background-size: 22px 22px, 100% 100%, 100% 100%;
   }
 
   .select-chevron {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A69BB8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A79CB9' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 0.65rem center;
     background-size: 14px 14px;
@@ -237,6 +297,10 @@
   .animate-rise,
   .animate-slide-in {
     animation: none;
+  }
+  a.kpi-card:hover,
+  a.kpi-card:focus-visible {
+    transform: none;
   }
   html {
     scroll-behavior: auto;
