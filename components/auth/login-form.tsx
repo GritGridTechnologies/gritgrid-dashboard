@@ -5,19 +5,26 @@ import { ArrowRight, CircleAlert, Loader2 } from "lucide-react";
 import { Field, Input } from "@/components/ui/form";
 import { buttonClasses } from "@/components/ui/button";
 
+type LoginResponse = {
+  message?: string;
+  mustChangePassword?: boolean;
+  redirectTo?: string | null;
+};
+
 /**
  * Posts credentials only to the dashboard's own BFF route (/api/auth/login).
  * No token, secret or session state is ever kept in browser storage: the
  * server decides whether a session cookie is issued.
  */
-export function LoginForm({ nextPath }: { nextPath: string }) {
+export function LoginForm({ nextPath, signInReady }: { nextPath: string; signInReady: boolean }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const errorId = useId();
+  const disabled = pending || !signInReady;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (disabled) return;
 
     const form = new FormData(event.currentTarget);
     setPending(true);
@@ -32,7 +39,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           password: String(form.get("password") ?? ""),
         }),
       });
-      const payload = (await res.json().catch(() => null)) as { message?: string } | null;
+      const payload = (await res.json().catch(() => null)) as LoginResponse | null;
 
       if (!res.ok) {
         setError(payload?.message ?? "Sign-in could not be completed. Try again.");
@@ -40,7 +47,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
         return;
       }
 
-      window.location.assign(nextPath);
+      window.location.assign(payload?.redirectTo ?? nextPath);
     } catch {
       setError("The sign-in service could not be reached. Check your connection and try again.");
       setPending(false);
@@ -49,7 +56,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <Field label="Work email" htmlFor="login-email" required>
+      <Field label="Email" htmlFor="login-email" required>
         <Input
           id="login-email"
           name="email"
@@ -59,7 +66,8 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           inputMode="email"
           autoCapitalize="none"
           spellCheck={false}
-          placeholder="you@gritgrid.in"
+          placeholder="Enter your email address"
+          disabled={disabled}
           aria-describedby={error ? errorId : undefined}
         />
       </Field>
@@ -72,6 +80,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
           required
           autoComplete="current-password"
           placeholder="Enter your password"
+          disabled={disabled}
           aria-describedby={error ? errorId : undefined}
         />
       </Field>
@@ -89,14 +98,20 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={disabled}
         aria-busy={pending}
         className={buttonClasses("primary", "md", "w-full")}
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
-        {pending ? "Signing in…" : "Sign in"}
-        {pending ? null : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+        {pending ? "Signing in…" : signInReady ? "Sign in" : "Sign-in disabled"}
+        {pending || !signInReady ? null : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
       </button>
+
+      {!signInReady ? (
+        <p className="text-xs leading-relaxed text-faint">
+          Sign-in stays disabled until the server has valid owner credentials configured.
+        </p>
+      ) : null}
     </form>
   );
 }

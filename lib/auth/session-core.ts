@@ -1,6 +1,7 @@
 import { BACKEND_TOKEN_ENV, getApiBaseUrl } from "@/lib/backend/config";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { isRole, type Role } from "@/lib/auth/permissions";
+import { isOwnerConfigured, resolveOwnerSession } from "@/lib/auth/owner";
 
 export type Viewer = {
   id: string;
@@ -18,8 +19,21 @@ export type SessionFailureCode =
   | "backend_unreachable"
   | "invalid_response";
 
+/**
+ * Where a verified session came from: the interim single-owner sign-in
+ * (`owner`, verified on this server from env-configured credentials) or the
+ * GritGrid identity backend (`backend`, verified via GET /auth/me).
+ */
+export type AuthSource = "owner" | "backend";
+
 export type SessionState =
-  | { status: "authenticated"; viewer: Viewer; checkedAt: string }
+  | {
+      status: "authenticated";
+      viewer: Viewer;
+      checkedAt: string;
+      authSource: AuthSource;
+      mustChangePassword: boolean;
+    }
   | { status: "unauthenticated"; code: SessionFailureCode; reason: string; checkedAt: string };
 
 type BackendIdentity = {
@@ -48,6 +62,8 @@ function unauthenticated(code: SessionFailureCode, reason: string, checkedAt: st
  * enough: any answer other than 404/405 proves the endpoint exists.
  */
 export async function checkSignInReadiness(): Promise<SignInReadiness> {
+  if (isOwnerConfigured()) return "ready";
+
   const base = getApiBaseUrl();
   if (!base) return "not_configured";
 
@@ -80,15 +96,48 @@ export async function checkSignInReadiness(): Promise<SignInReadiness> {
  */
 export async function resolveSession(cookieHeader: string | null | undefined): Promise<SessionState> {
   const checkedAt = new Date().toISOString();
+
+  // Interim single-owner session, verified locally from the signed cookie.
+  const owner = await resolveOwnerSession(cookieHeader);
+  if (owner) {
+    return {
+      status: "authenticated",
+      viewer: {
+        id: "owner",
+        name: "Workspace owner",
+        email: owner.email,
+        role: "admin",
+        title: "Owner sign-in",
+      },
+      checkedAt,
+      authSource: "owner",
+      mustChangePassword: owner.mustChangePassword,
+    };
+  }
+
+  const ownerConfigured = isOwnerConfigured();
   const base = getApiBaseUrl();
 
   if (!base) {
+    if (ownerConfigured) {
+      return unauthenticated(
+        "no_session",
+        "There is no active dashboard sign-in in this browser.",
+        checkedAt,
+      );
+    }
     return unauthenticated("not_configured", "Sign-in is not configured: GRITGRID_API_BASE_URL is not set on the server.", checkedAt);
   }
 
   const cookie = cookieHeader?.trim();
   if (!cookie) {
-    return unauthenticated("no_session", "No session cookie is present in this browser.", checkedAt);
+    return unauthenticated(
+      "no_session",
+      ownerConfigured
+        ? "There is no active dashboard sign-in in this browser."
+        : "No session cookie is present in this browser.",
+      checkedAt,
+    );
   }
 
   const headers: Record<string, string> = { accept: "application/json", cookie };
@@ -140,5 +189,7 @@ export async function resolveSession(cookieHeader: string | null | undefined): P
       title: raw.title,
     },
     checkedAt,
+    authSource: "backend",
+    mustChangePassword: false,
   };
 }

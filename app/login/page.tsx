@@ -6,8 +6,8 @@ import { GritGridLogo } from "@/components/brand/gritgrid-logo";
 import { LoginForm } from "@/components/auth/login-form";
 import { Badge } from "@/components/ui/badge";
 import { getSession } from "@/lib/auth/session";
-import { loginHref, sanitizeNextPath } from "@/lib/auth/policy";
-import { checkSignInReadiness, type SessionFailureCode, type SignInReadiness } from "@/lib/auth/session-core";
+import { FORGOT_PASSWORD_PATH, OWNER_SETUP_PATH, loginHref, sanitizeNextPath } from "@/lib/auth/policy";
+import { checkSignInReadiness, type SignInReadiness } from "@/lib/auth/session-core";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -31,19 +31,19 @@ type GateNotice = {
   body: string;
 };
 
-function gateNotice(code: SessionFailureCode, readiness: SignInReadiness): GateNotice {
-  if (readiness === "not_configured" || code === "not_configured" || code === "session_endpoint_missing") {
+function gateNotice(readiness: SignInReadiness): GateNotice {
+  if (readiness === "not_configured") {
     return {
       icon: Lock,
       frame: "border-warn/25 bg-warn-soft/70",
       accent: "text-warn",
       title: "Sign-in is not configured yet",
       body:
-        "This workspace is private, so access stays closed. Sign-in has not been connected to the GritGrid backend yet — contact the dashboard owner to enable your account.",
+        "This workspace is private, so access stays closed. No sign-in method is enabled on the server yet — the dashboard owner can enable the interim owner sign-in from the Owner setup page below.",
     };
   }
 
-  if (readiness === "unreachable" || code === "backend_unreachable" || code === "invalid_response") {
+  if (readiness === "unreachable") {
     return {
       icon: CircleAlert,
       frame: "border-danger/25 bg-danger-soft/70",
@@ -59,7 +59,7 @@ function gateNotice(code: SessionFailureCode, readiness: SignInReadiness): GateN
     frame: "border-brand/30 bg-brand-soft/70",
     accent: "text-lavender",
     title: "Sign in to continue",
-    body: "There is no active GritGrid session in this browser. Sign in with your work account to open the dashboard.",
+    body: "There is no active GritGrid session in this browser. Sign in with your dashboard credentials to open the dashboard.",
   };
 }
 
@@ -73,7 +73,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     redirect(nextPath);
   }
 
-  const notice = gateNotice(session.code, readiness);
+  const notice = gateNotice(readiness);
   const NoticeIcon = notice.icon;
   const retryHref = loginHref(nextPath === "/" ? null : nextPath);
 
@@ -117,7 +117,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             Sign in to GritGrid
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Use your GritGrid work account. The dashboard unlocks only after the server confirms your session.
+            Sign in with your dashboard credentials. The dashboard unlocks only after the server confirms your session.
           </p>
 
           <div role="status" className={`mt-6 flex items-start gap-3 rounded-xl border px-4 py-3.5 ${notice.frame}`}>
@@ -136,7 +136,22 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
 
           <div className="mt-6">
-            <LoginForm nextPath={nextPath} />
+            <LoginForm nextPath={nextPath} signInReady={readiness === "ready"} />
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <Link
+              href={FORGOT_PASSWORD_PATH}
+              className="rounded font-semibold text-lavender-blue transition-colors hover:text-lavender hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            >
+              Forgot password?
+            </Link>
+            <Link
+              href={OWNER_SETUP_PATH}
+              className="rounded text-faint transition-colors hover:text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            >
+              Owner setup
+            </Link>
           </div>
 
           {nextPath !== "/" ? (
@@ -147,7 +162,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           ) : null}
 
           <p className="mt-6 border-t border-line/80 pt-4 text-[11px] leading-relaxed text-faint">
-            Sessions are verified server-side against the GritGrid identity backend and stored in httpOnly cookies. No credentials or tokens are kept in this browser.
+            Sessions are issued and verified server-side by the dashboard and stored in httpOnly cookies. No credentials or tokens are kept in this browser.
           </p>
         </section>
       </div>
