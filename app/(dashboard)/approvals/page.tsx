@@ -7,11 +7,13 @@ import { getApprovals } from "@/lib/services/modules";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Approvals" };
 export const dynamic = "force-dynamic";
 
 export default async function ApprovalsPage() {
+  await requireDashboardSession();
   const [approvals, session] = await Promise.all([getApprovals(), getSession()]);
   const data = approvals.data;
   const pending = data.filter((a) => a.status === "pending");

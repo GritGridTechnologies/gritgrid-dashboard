@@ -5,11 +5,13 @@ import { DataSourceBadge, PreviewNotice } from "@/components/ui/data-source";
 import { ProjectsPortfolio } from "@/components/modules/projects-portfolio";
 import { getProjects, getTasks } from "@/lib/services/modules";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Projects" };
 export const dynamic = "force-dynamic";
 
 export default async function ProjectsPage() {
+  await requireDashboardSession();
   const [projects, tasks] = await Promise.all([getProjects(), getTasks()]);
   const data = projects.data;
 

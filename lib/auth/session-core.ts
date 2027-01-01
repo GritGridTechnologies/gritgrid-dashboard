@@ -1,0 +1,144 @@
+import { BACKEND_TOKEN_ENV, getApiBaseUrl } from "@/lib/backend/config";
+import { ENDPOINTS } from "@/lib/backend/endpoints";
+import { isRole, type Role } from "@/lib/auth/permissions";
+
+export type Viewer = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  title?: string;
+};
+
+export type SessionFailureCode =
+  | "not_configured"
+  | "no_session"
+  | "rejected"
+  | "session_endpoint_missing"
+  | "backend_unreachable"
+  | "invalid_response";
+
+export type SessionState =
+  | { status: "authenticated"; viewer: Viewer; checkedAt: string }
+  | { status: "unauthenticated"; code: SessionFailureCode; reason: string; checkedAt: string };
+
+type BackendIdentity = {
+  id?: string;
+  name?: string;
+  email?: string;
+  role?: string;
+  title?: string;
+};
+
+type BackendSessionPayload = { user?: BackendIdentity } & BackendIdentity;
+
+const SESSION_TIMEOUT_MS = 4000;
+
+/** Whether the server has what it needs to verify a sign-in at all. */
+export type SignInReadiness = "ready" | "not_configured" | "unreachable";
+
+function unauthenticated(code: SessionFailureCode, reason: string, checkedAt: string): SessionState {
+  return { status: "unauthenticated", code, reason, checkedAt };
+}
+
+/**
+ * Probes the configured backend for the documented session endpoint so the
+ * login page can tell a visitor "sign-in is not configured" instead of
+ * "sign in below" when the backend contract is missing. A cookie-less call is
+ * enough: any answer other than 404/405 proves the endpoint exists.
+ */
+export async function checkSignInReadiness(): Promise<SignInReadiness> {
+  const base = getApiBaseUrl();
+  if (!base) return "not_configured";
+
+  const headers: Record<string, string> = { accept: "application/json" };
+  const bearer = process.env[BACKEND_TOKEN_ENV]?.trim();
+  if (bearer) headers.authorization = `Bearer ${bearer}`;
+
+  try {
+    const res = await fetch(`${base}${ENDPOINTS.session}`, {
+      method: "GET",
+      headers,
+      cache: "no-store",
+      redirect: "manual",
+      signal: AbortSignal.timeout(SESSION_TIMEOUT_MS),
+    });
+    if (res.status === 404 || res.status === 405) return "not_configured";
+    return "ready";
+  } catch {
+    return "unreachable";
+  }
+}
+
+/**
+ * The single definition of "signed in": forwards the browser's cookies to the
+ * GritGrid backend (`GET /auth/me`) and accepts only a response carrying a
+ * verified identity and a known role. Never creates a synthetic session.
+ *
+ * Intentionally not marked `server-only` so `proxy.ts` can run this exact
+ * check before any dashboard route renders.
+ */
+export async function resolveSession(cookieHeader: string | null | undefined): Promise<SessionState> {
+  const checkedAt = new Date().toISOString();
+  const base = getApiBaseUrl();
+
+  if (!base) {
+    return unauthenticated("not_configured", "Sign-in is not configured: GRITGRID_API_BASE_URL is not set on the server.", checkedAt);
+  }
+
+  const cookie = cookieHeader?.trim();
+  if (!cookie) {
+    return unauthenticated("no_session", "No session cookie is present in this browser.", checkedAt);
+  }
+
+  const headers: Record<string, string> = { accept: "application/json", cookie };
+  const bearer = process.env[BACKEND_TOKEN_ENV]?.trim();
+  if (bearer) headers.authorization = `Bearer ${bearer}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${base}${ENDPOINTS.session}`, {
+      method: "GET",
+      headers,
+      cache: "no-store",
+      redirect: "manual",
+      signal: AbortSignal.timeout(SESSION_TIMEOUT_MS),
+    });
+  } catch {
+    return unauthenticated("backend_unreachable", "The GritGrid backend could not be reached to verify the session.", checkedAt);
+  }
+
+  if (res.status === 404 || res.status === 405) {
+    return unauthenticated("session_endpoint_missing", "The connected backend does not expose the GET /auth/me session endpoint.", checkedAt);
+  }
+  if (res.status === 401 || res.status === 403) {
+    return unauthenticated("rejected", "The backend rejected this session. Sign in again.", checkedAt);
+  }
+  if (!res.ok) {
+    return unauthenticated("invalid_response", `The backend session check failed with HTTP ${res.status}.`, checkedAt);
+  }
+
+  let payload: BackendSessionPayload | null = null;
+  try {
+    payload = (await res.json()) as BackendSessionPayload;
+  } catch {
+    payload = null;
+  }
+
+  const raw = payload?.user ?? payload;
+  if (!raw || typeof raw !== "object" || !raw.id || !raw.email || !isRole(raw.role)) {
+    return unauthenticated("invalid_response", "The backend session response was missing a verified identity or role.", checkedAt);
+  }
+
+  return {
+    status: "authenticated",
+    viewer: {
+      id: raw.id,
+      name: raw.name ?? raw.email,
+      email: raw.email,
+      role: raw.role,
+      title: raw.title,
+    },
+    checkedAt,
+  };
+}

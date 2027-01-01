@@ -14,6 +14,7 @@ import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
 import { ATTENDANCE_TONE, EMPLOYEE_STATUS_TONE, TASK_STATUS_TONE, TASK_STATUS_LABEL } from "@/lib/ui/tones";
 import { formatDate, formatTime, titleCase } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function EmployeeDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireDashboardSession();
   const { id } = await params;
   const [employees, attendance, tasks, inquiries, session] = await Promise.all([
     getEmployees(),

@@ -9,6 +9,7 @@ import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
 import { formatDuration } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Orchestration" };
 export const dynamic = "force-dynamic";
@@ -18,6 +19,7 @@ export default async function OrchestrationPage({
 }: {
   searchParams: Promise<{ run?: string }>;
 }) {
+  await requireDashboardSession();
   const sp = await searchParams;
   const [runs, session] = await Promise.all([getWorkflowRuns(), getSession()]);
   const data = runs.data;

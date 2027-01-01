@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { getSession } from "@/lib/auth/session";
+import { requireDashboardSession } from "@/lib/auth/guards";
 import { getHealth } from "@/lib/services/health";
 import { getApprovals, getEmployees, getInquiries, getProjects, getTasks, getWorkflowRuns } from "@/lib/services/modules";
 import { NAV_ITEMS } from "@/lib/nav";
@@ -16,9 +16,7 @@ export type ShellNotification = {
 };
 
 export type ShellData = {
-  session:
-    | { authenticated: true; name: string; email: string; role: string; title?: string }
-    | { authenticated: false; reason: string };
+  session: { name: string; email: string; role: string; title?: string };
   searchIndex: SearchEntry[];
   searchIsPreview: boolean;
   notifications: ShellNotification[];
@@ -27,8 +25,8 @@ export type ShellData = {
 };
 
 export const getShellData = cache(async (): Promise<ShellData> => {
-  const [session, health, employees, projects, inquiries, tasks, approvals, runs] = await Promise.all([
-    getSession(),
+  const viewer = await requireDashboardSession();
+  const [health, employees, projects, inquiries, tasks, approvals, runs] = await Promise.all([
     getHealth(),
     getEmployees(),
     getProjects(),
@@ -121,16 +119,7 @@ export const getShellData = cache(async (): Promise<ShellData> => {
   const anyPreview = [employees, projects, inquiries, tasks, approvals, runs].some((s) => s.source === "preview");
 
   return {
-    session:
-      session.status === "authenticated"
-        ? {
-            authenticated: true,
-            name: session.viewer.name,
-            email: session.viewer.email,
-            role: session.viewer.role,
-            title: session.viewer.title,
-          }
-        : { authenticated: false, reason: session.reason },
+    session: { name: viewer.name, email: viewer.email, role: viewer.role, title: viewer.title },
     searchIndex,
     searchIsPreview: anyPreview,
     notifications: notifications.slice(0, 8),

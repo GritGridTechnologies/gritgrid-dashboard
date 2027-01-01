@@ -10,6 +10,7 @@ import { getProjects, getTasks } from "@/lib/services/modules";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { PROJECT_STATUS_TONE, TASK_STATUS_LABEL, TASK_STATUS_TONE, PRIORITY_TONE } from "@/lib/ui/tones";
 import { formatDate, titleCase } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ const MILESTONE_META = {
 } as const;
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireDashboardSession();
   const { id } = await params;
   const [projects, tasks] = await Promise.all([getProjects(), getTasks()]);
   const project = projects.data.find((p) => p.id === id);

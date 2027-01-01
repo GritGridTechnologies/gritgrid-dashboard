@@ -1,6 +1,8 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import { getSession, type Viewer } from "@/lib/auth/session";
 import { can, CAPABILITY_LABELS, type Capability } from "@/lib/auth/permissions";
+import { loginHref } from "@/lib/auth/policy";
 import type { ActionErrorCode, ActionResult } from "@/lib/actions/types";
 
 export type { ActionErrorCode, ActionResult };
@@ -44,4 +46,16 @@ export async function authorize(capability: Capability): Promise<Authorized> {
 export async function requireViewer(): Promise<Viewer | null> {
   const session = await getSession();
   return session.status === "authenticated" ? session.viewer : null;
+}
+
+/**
+ * Page/layout gate. Layouts and pages render in parallel, so the dashboard
+ * layout calls this and every dashboard page calls it as its first statement:
+ * neither dashboard UI nor the data fetch behind it runs without a verified
+ * session, independent of the proxy.
+ */
+export async function requireDashboardSession(): Promise<Viewer> {
+  const session = await getSession();
+  if (session.status !== "authenticated") redirect(loginHref());
+  return session.viewer;
 }

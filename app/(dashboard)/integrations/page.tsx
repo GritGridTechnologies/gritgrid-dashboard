@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { getIntegrations } from "@/lib/services/integrations";
 import { INTEGRATION_STATUS_LABEL, INTEGRATION_STATUS_TONE } from "@/lib/ui/tones";
 import { formatDateTime } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Integrations" };
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ const STATUS_ICON = {
 } as const;
 
 export default async function IntegrationsPage() {
+  await requireDashboardSession();
   const integrations = await getIntegrations();
   const data = integrations.data;
   const connected = data.filter((i) => i.status === "connected").length;

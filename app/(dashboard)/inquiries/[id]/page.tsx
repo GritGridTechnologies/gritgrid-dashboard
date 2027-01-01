@@ -12,6 +12,7 @@ import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
 import { INQUIRY_STATUS_TONE, PRIORITY_TONE } from "@/lib/ui/tones";
 import { formatDateTime, titleCase } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function InquiryDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireDashboardSession();
   const { id } = await params;
   const [inquiries, employees, session] = await Promise.all([getInquiries(), getEmployees(), getSession()]);
   const inquiry = inquiries.data.find((i) => i.id === id);

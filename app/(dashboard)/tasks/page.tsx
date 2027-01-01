@@ -6,6 +6,7 @@ import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
 import { isoDateOnly } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Tasks" };
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function TasksPage({
 }: {
   searchParams: Promise<{ view?: string; filter?: string; focus?: string }>;
 }) {
+  await requireDashboardSession();
   const sp = await searchParams;
   const [tasks, employees, projects, session] = await Promise.all([
     getTasks(),
