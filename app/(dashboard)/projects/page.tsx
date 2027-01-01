@@ -37,10 +37,10 @@ export default async function ProjectsPage() {
         <PreviewNotice reason={projects.reason} endpoint={ENDPOINTS.projects} checkedAt={projects.checkedAt} />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active projects" value={active} hint={`${data.length} in portfolio`} icon={<FolderKanban className="h-4 w-4" aria-hidden="true" />} tone="brand" />
         <StatCard label="At risk" value={atRisk} hint={atRisk > 0 ? "Needs intervention" : "None flagged"} icon={<AlertTriangle className="h-4 w-4" aria-hidden="true" />} tone={atRisk > 0 ? "danger" : "neutral"} />
-        <StatCard label="Completed" value={completed} hint="Delivered and accepted" icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />} tone="neutral" />
+        <StatCard label="Completed" value={completed} hint="Delivered and accepted" icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />} tone="emerald" />
         <StatCard label="Average progress" value={`${avg}%`} hint="Across all projects" icon={<Gauge className="h-4 w-4" aria-hidden="true" />} tone="navy" />
       </div>
 

@@ -38,11 +38,11 @@ export default async function InquiriesPage() {
         <PreviewNotice reason={inquiries.reason} endpoint={ENDPOINTS.inquiries} checkedAt={inquiries.checkedAt} />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Open inquiries" value={open.length} hint={`${data.length} total in inbox`} icon={<Inbox className="h-4 w-4" aria-hidden="true" />} tone="brand" />
         <StatCard label="Unassigned" value={unassigned.length} hint="Open inquiries without an owner" icon={<UserRoundX className="h-4 w-4" aria-hidden="true" />} tone={unassigned.length > 0 ? "warn" : "neutral"} />
         <StatCard label="High priority open" value={highPriority.length} hint="Needs prompt response" icon={<Flame className="h-4 w-4" aria-hidden="true" />} tone={highPriority.length > 0 ? "danger" : "neutral"} />
-        <StatCard label="Resolved / closed" value={resolved.length} hint="Completed conversations" icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />} tone="neutral" />
+        <StatCard label="Resolved / closed" value={resolved.length} hint="Completed conversations" icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />} tone="emerald" />
       </div>
 
       <InquiryInbox

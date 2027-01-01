@@ -6,10 +6,12 @@ import { Bell, Building2, ShieldCheck } from "lucide-react";
 import type { CompanySettings } from "@/lib/domain/types";
 import { updateSettings } from "@/lib/actions/settings";
 import { ActionFeedback } from "@/components/actions/action-feedback";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Checkbox, Field, Input, Select } from "@/components/ui/form";
 import { PermissionDenied } from "@/components/ui/states";
+import { GritGridLogo } from "@/components/brand/gritgrid-logo";
 import { cn } from "@/lib/utils";
 
 type Section = "company" | "notifications" | "security";
@@ -101,6 +103,16 @@ function CompanyForm({ settings, canWrite }: { settings: CompanySettings; canWri
     <Card>
       <CardHeader title="Company profile" description="Legal and contact details shown across the dashboard and notifications." />
       <CardContent>
+        <div className="mb-5 flex items-center gap-3 rounded-xl border border-line bg-surface-2/50 px-3 py-3">
+          <GritGridLogo variant="tile" size={46} label="GritGrid company logo" />
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-ink">{c.legalName}</p>
+            <p className="truncate text-xs text-muted">Workspace brand identity · {c.domain}</p>
+          </div>
+          <Badge tone="outline" className="ml-auto hidden shrink-0 sm:inline-flex">
+            Company logo
+          </Badge>
+        </div>
         <form action={formAction} className="space-y-5">
           <input type="hidden" name="section" value="company" />
           <fieldset disabled={!canWrite} className="grid gap-4 sm:grid-cols-2">

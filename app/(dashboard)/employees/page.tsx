@@ -33,25 +33,25 @@ export default async function EmployeesPage() {
         <PreviewNotice reason={employees.reason} endpoint={ENDPOINTS.employees} checkedAt={employees.checkedAt} />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total employees" value={data.length} icon={<Users className="h-4 w-4" aria-hidden="true" />} tone="navy" />
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Total employees" value={data.length} icon={<Users className="h-4 w-4" aria-hidden="true" />} tone="lavender" />
         <StatCard
           label="Active"
           value={data.filter((e) => e.status === "active").length}
           icon={<UserCheck className="h-4 w-4" aria-hidden="true" />}
-          tone="brand"
+          tone="emerald"
         />
         <StatCard
           label="On leave"
           value={data.filter((e) => e.status === "on_leave").length}
           icon={<UserMinus className="h-4 w-4" aria-hidden="true" />}
-          tone="warn"
+          tone="gold"
         />
         <StatCard
           label="Departments"
           value={departments.length}
           icon={<Building2 className="h-4 w-4" aria-hidden="true" />}
-          tone="neutral"
+          tone="teal"
         />
       </div>
 

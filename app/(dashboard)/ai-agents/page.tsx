@@ -36,10 +36,10 @@ export default async function AiAgentsPage() {
         <PreviewNotice reason={agents.reason} endpoint={ENDPOINTS.agents} checkedAt={agents.checkedAt} />
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Agents" value={data.length} hint={`${active} active · ${data.length - active} not active`} icon={<Bot className="h-4 w-4" aria-hidden="true" />} tone="navy" />
         <StatCard label="Runs (7 days)" value={formatNumber(totalRuns)} hint="Across all agents" icon={<Activity className="h-4 w-4" aria-hidden="true" />} tone="brand" />
-        <StatCard label="Weighted success rate" value={`${weightedSuccess.toFixed(1)}%`} hint="Weighted by 7-day run volume" icon={<Timer className="h-4 w-4" aria-hidden="true" />} tone={weightedSuccess >= 95 ? "brand" : "warn"} />
+        <StatCard label="Weighted success rate" value={`${weightedSuccess.toFixed(1)}%`} hint="Weighted by 7-day run volume" icon={<Timer className="h-4 w-4" aria-hidden="true" />} tone={weightedSuccess >= 95 ? "emerald" : "gold"} />
         <StatCard
           label="Agents in error"
           value={errored}

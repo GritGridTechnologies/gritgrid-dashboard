@@ -6,16 +6,17 @@ type Size = "sm" | "md" | "icon";
 
 const VARIANTS: Record<Variant, string> = {
   primary:
-    "bg-brand text-on-brand border-transparent shadow-[0_10px_24px_-12px_rgba(149,101,245,0.9)] hover:bg-brand-hover hover:shadow-[0_12px_28px_-10px_rgba(149,101,245,0.85)]",
-  secondary: "bg-elevated text-lavender border-brand/25 hover:border-brand/50 hover:bg-navy-2 hover:text-lavender",
-  ghost: "bg-transparent text-muted border-transparent hover:bg-elevated hover:text-ink",
-  danger: "bg-danger-soft text-danger border-danger/35 hover:border-danger/60 hover:bg-danger/15",
+    "bg-gradient-to-b from-brand to-[#7f5ce6] text-on-brand border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_12px_26px_-14px_rgba(155,123,247,0.9)] hover:from-brand-hover hover:to-brand hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.26),0_14px_30px_-12px_rgba(155,123,247,0.85)]",
+  secondary:
+    "bg-white/[0.035] text-lavender border-white/10 hover:border-brand/40 hover:bg-white/[0.07] hover:text-lavender",
+  ghost: "bg-transparent text-muted border-transparent hover:bg-white/[0.05] hover:text-ink",
+  danger: "bg-danger/10 text-danger border-danger/30 hover:border-danger/55 hover:bg-danger/15",
   navy: "bg-brand-soft text-lavender border-brand/30 hover:bg-brand/20",
 };
 
 const SIZES: Record<Size, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5",
-  md: "h-9.5 px-4 text-sm gap-2",
+  sm: "h-7.5 px-2.5 text-xs gap-1.5",
+  md: "h-9 px-3.5 text-[13px] gap-2",
   icon: "h-9 w-9 p-0",
 };
 

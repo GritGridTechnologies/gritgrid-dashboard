@@ -6,6 +6,7 @@ import { Bell, ChevronDown, CircleUserRound, Lock, Settings, UserRound } from "l
 import type { ShellData } from "@/lib/services/shell";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { GritGridLogo } from "@/components/brand/gritgrid-logo";
 
 function useDismiss(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -31,7 +32,7 @@ function MenuPanel({ children, align = "right" }: { children: ReactNode; align?:
   return (
     <div
       className={cn(
-        "absolute top-[calc(100%+8px)] z-50 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-line bg-surface shadow-pop animate-rise ring-1 ring-brand/10",
+        "panel-sheen absolute top-[calc(100%+8px)] z-50 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-line/80 bg-surface shadow-pop animate-rise ring-1 ring-white/[0.04]",
         align === "right" ? "right-0" : "left-0",
       )}
     >
@@ -54,10 +55,10 @@ export function NotificationsMenu({ notifications }: { notifications: ShellData[
         aria-label={`Notifications${notifications.length ? `, ${notifications.length} items` : ""}`}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "relative flex h-9 w-9 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+          "relative flex h-8.5 w-8.5 items-center justify-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
           open
-            ? "border-brand/40 bg-elevated text-lavender"
-            : "border-line/80 bg-surface/60 text-muted hover:border-brand/40 hover:bg-elevated hover:text-lavender",
+            ? "border-brand/40 bg-white/[0.07] text-lavender"
+            : "border-white/10 bg-white/[0.03] text-muted hover:border-brand/40 hover:bg-white/[0.06] hover:text-lavender",
         )}
       >
         <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -128,18 +129,22 @@ export function ProfileMenu({ session }: { session: ShellData["session"] }) {
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
+          "flex items-center gap-2 rounded-lg border px-1.5 py-1 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender",
           open
-            ? "border-brand/40 bg-elevated"
-            : "border-line/80 bg-surface/60 hover:border-brand/40 hover:bg-elevated",
+            ? "border-brand/40 bg-white/[0.07]"
+            : "border-white/10 bg-white/[0.03] hover:border-brand/40 hover:bg-white/[0.06]",
         )}
       >
-        <span
-          className="flex h-7 w-7 items-center justify-center rounded-full bg-brand/20 text-lavender ring-1 ring-inset ring-brand/35"
-          aria-hidden="true"
-        >
-          {session.authenticated ? <UserRound className="h-4 w-4" /> : <Lock className="h-3.5 w-3.5" />}
-        </span>
+        {session.authenticated ? (
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-brand/20 text-lavender ring-1 ring-inset ring-brand/35"
+            aria-hidden="true"
+          >
+            <UserRound className="h-4 w-4" />
+          </span>
+        ) : (
+          <GritGridLogo variant="tile" size={28} />
+        )}
         <span className="hidden min-w-0 sm:block">
           <span className="block max-w-32 truncate text-xs font-semibold text-ink">{label}</span>
           <span className="block text-[10px] text-faint">{session.authenticated ? session.role : "Not signed in"}</span>
@@ -160,11 +165,17 @@ export function ProfileMenu({ session }: { session: ShellData["session"] }) {
               </>
             ) : (
               <>
-                <div className="flex items-center gap-2">
-                  <CircleUserRound className="h-4 w-4 text-warn" aria-hidden="true" />
-                  <p className="text-sm font-semibold text-ink">No signed-in account</p>
+                <div className="flex items-start gap-3">
+                  <GritGridLogo variant="tile" size={38} />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink">GritGrid preview session</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-warn">
+                      <CircleUserRound className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      No signed-in account
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-muted">
+                <p className="mt-2.5 text-xs leading-relaxed text-muted">
                   {session.reason} The workspace is read-only until operator authentication is available from the backend.
                 </p>
               </>

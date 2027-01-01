@@ -11,18 +11,20 @@ export type BadgeTone =
   | "info"
   | "progress"
   | "purple"
+  | "teal"
   | "outline";
 
 const TONES: Record<BadgeTone, string> = {
-  neutral: "bg-surface-2 text-muted border-line",
-  brand: "bg-success-soft text-success border-success/25",
-  success: "bg-success-soft text-success border-success/25",
-  warn: "bg-warn-soft text-warn border-warn/25",
-  danger: "bg-danger-soft text-danger border-danger/25",
-  navy: "bg-info-soft text-lavender border-accent/25",
-  info: "bg-info-soft text-lavender border-accent/25",
-  progress: "bg-progress-soft text-progress border-progress/25",
-  purple: "bg-brand-soft text-lavender border-brand/30",
+  neutral: "bg-surface-2/80 text-muted border-line",
+  brand: "bg-success/10 text-success border-success/25",
+  success: "bg-success/10 text-success border-success/25",
+  warn: "bg-warn/10 text-warn border-warn/25",
+  danger: "bg-danger/10 text-danger border-danger/25",
+  navy: "bg-progress/10 text-lavender-blue border-progress/25",
+  info: "bg-info/10 text-info border-info/25",
+  progress: "bg-progress/10 text-lavender-blue border-progress/25",
+  purple: "bg-brand/12 text-lavender border-brand/30",
+  teal: "bg-teal/10 text-teal border-teal/25",
   outline: "bg-transparent text-muted border-line-strong",
 };
 
@@ -38,7 +40,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] font-semibold leading-5 tracking-wide",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-0.5 text-[10.5px] font-semibold leading-5 tracking-wide",
         TONES[tone],
         className,
       )}
@@ -54,10 +56,11 @@ const DOT_TONES: Record<BadgeTone, string> = {
   success: "bg-success",
   warn: "bg-warn",
   danger: "bg-danger",
-  navy: "bg-accent",
-  info: "bg-accent",
-  progress: "bg-progress",
+  navy: "bg-lavender-blue",
+  info: "bg-info",
+  progress: "bg-lavender-blue",
   purple: "bg-brand",
+  teal: "bg-teal",
   outline: "bg-line-strong",
 };
 

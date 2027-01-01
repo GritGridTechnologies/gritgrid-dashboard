@@ -139,15 +139,15 @@ export function AttendanceDashboard({ records }: { records: AttendanceRecord[] }
         ) : null}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Attendance rate"
           value={formatPercent(presentShare, 1)}
           hint={`${counts.present + counts.late + counts.remote} of ${total} records`}
           icon={<CalendarCheck className="h-4 w-4" aria-hidden="true" />}
-          tone={presentShare >= 90 ? "brand" : "warn"}
+          tone={presentShare >= 90 ? "emerald" : "gold"}
         />
-        <StatCard label="Present" value={counts.present} hint={`${counts.remote} remote`} icon={<Users className="h-4 w-4" aria-hidden="true" />} tone="brand" />
+        <StatCard label="Present" value={counts.present} hint={`${counts.remote} remote`} icon={<Users className="h-4 w-4" aria-hidden="true" />} tone="emerald" />
         <StatCard label="Late arrivals" value={counts.late} hint="After shift start" icon={<Clock3 className="h-4 w-4" aria-hidden="true" />} tone="warn" />
         <StatCard label="Absent / leave" value={`${counts.absent} / ${counts.leave}`} hint="Absent / approved leave" icon={<UserMinus className="h-4 w-4" aria-hidden="true" />} tone={counts.absent > 0 ? "danger" : "neutral"} />
       </div>
