@@ -6,11 +6,13 @@ import { getAuditLogs } from "@/lib/services/modules";
 import { listSessionAudit } from "@/lib/audit/store";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import type { AuditLogEntry } from "@/lib/domain/types";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Audit Logs" };
 export const dynamic = "force-dynamic";
 
 export default async function AuditLogsPage() {
+  await requireDashboardSession();
   const audit = await getAuditLogs();
 
   const sessionEntries: AuditLogEntry[] = listSessionAudit(50).map((a) => ({

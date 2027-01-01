@@ -8,11 +8,13 @@ import { getSettings } from "@/lib/services/modules";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Settings" };
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+  await requireDashboardSession();
   const [settings, session] = await Promise.all([getSettings(), getSession()]);
   const canWrite = session.status === "authenticated" && can(session.viewer.role, "settings:write");
   const permissionMessage =

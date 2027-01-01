@@ -7,11 +7,13 @@ import { buildServiceChecks, getHealth } from "@/lib/services/health";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { HEALTH_LABEL } from "@/lib/ui/tones";
 import { formatDateTime } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "System Health" };
 export const dynamic = "force-dynamic";
 
 export default async function SystemHealthPage() {
+  await requireDashboardSession();
   const health = await getHealth();
   const checks = buildServiceChecks(health);
   const dbStatus = checks.find((c) => c.name.startsWith("Database"))?.status ?? "unknown";

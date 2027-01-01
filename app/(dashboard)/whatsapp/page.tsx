@@ -9,11 +9,13 @@ import {
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "WhatsApp" };
 export const dynamic = "force-dynamic";
 
 export default async function WhatsAppPage() {
+  await requireDashboardSession();
   const [conversations, messages, templates, inquiries, session] = await Promise.all([
     getWhatsAppConversations(),
     getWhatsAppMessages(),

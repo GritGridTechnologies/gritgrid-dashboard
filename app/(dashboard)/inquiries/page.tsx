@@ -7,11 +7,13 @@ import { getEmployees, getInquiries } from "@/lib/services/modules";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { getSession } from "@/lib/auth/session";
 import { can } from "@/lib/auth/permissions";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Inquiries" };
 export const dynamic = "force-dynamic";
 
 export default async function InquiriesPage() {
+  await requireDashboardSession();
   const [inquiries, employees, session] = await Promise.all([getInquiries(), getEmployees(), getSession()]);
   const data = inquiries.data;
   const openStatuses = new Set(["new", "in_progress", "waiting"]);

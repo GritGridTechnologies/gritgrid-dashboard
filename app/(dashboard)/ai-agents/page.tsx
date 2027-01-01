@@ -6,11 +6,13 @@ import { AgentsGrid } from "@/components/modules/agents-grid";
 import { getAgents } from "@/lib/services/modules";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { formatDuration, formatNumber } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "AI Agents" };
 export const dynamic = "force-dynamic";
 
 export default async function AiAgentsPage() {
+  await requireDashboardSession();
   const agents = await getAgents();
   const data = agents.data;
 

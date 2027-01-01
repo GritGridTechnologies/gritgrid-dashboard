@@ -5,11 +5,13 @@ import { DataSourceBadge, PreviewNotice } from "@/components/ui/data-source";
 import { AttendanceDashboard } from "@/components/modules/attendance-dashboard";
 import { getAttendance } from "@/lib/services/modules";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Attendance" };
 export const dynamic = "force-dynamic";
 
 export default async function AttendancePage() {
+  await requireDashboardSession();
   const attendance = await getAttendance();
 
   return (

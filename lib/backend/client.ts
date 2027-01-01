@@ -1,4 +1,7 @@
 import "server-only";
+import { BACKEND_TOKEN_ENV, getApiBaseUrl } from "@/lib/backend/config";
+
+export { BACKEND_TOKEN_ENV, getApiBaseUrl };
 
 /**
  * Server-only client for the existing GritGrid backend.
@@ -47,15 +50,6 @@ function breaker(): Map<string, BreakerEntry> {
   if (!globalStore.__ggBreaker) globalStore.__ggBreaker = new Map();
   return globalStore.__ggBreaker;
 }
-
-export function getApiBaseUrl(): string | null {
-  const raw = process.env.GRITGRID_API_BASE_URL?.trim();
-  if (!raw) return null;
-  return raw.replace(/\/+$/, "");
-}
-
-/** Name of the optional server-only bearer token for backend-to-backend calls. */
-export const BACKEND_TOKEN_ENV = "GRITGRID_API_BEARER_TOKEN";
 
 function buildUrl(base: string, path: string, searchParams?: RequestOptions["searchParams"]): string {
   const url = new URL(`${base}${path.startsWith("/") ? path : `/${path}`}`);

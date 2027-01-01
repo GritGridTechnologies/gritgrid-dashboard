@@ -30,6 +30,7 @@ import { getOverview } from "@/lib/services/overview";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { ACTIVITY_STATUS_TONE, HEALTH_LABEL } from "@/lib/ui/tones";
 import { formatNumber, formatPercent, formatRelative, titleCase } from "@/lib/utils";
+import { requireDashboardSession } from "@/lib/auth/guards";
 
 export const metadata = { title: "Overview" };
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ const INLINE_LINK =
   "inline-flex items-center gap-1 rounded text-xs font-semibold text-lavender-blue transition-colors hover:text-lavender hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lavender focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
 
 export default async function OverviewPage() {
+  await requireDashboardSession();
   const data = await getOverview();
   const { metrics, health } = data;
   const hasPreview = data.provenance.some((p) => p.source === "preview");

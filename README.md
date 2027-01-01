@@ -48,9 +48,39 @@ Additional truthfulness rules baked into the UI:
 - AI agent **cost** is shown only when the backend reports it; otherwise it reads "Not reported".
 - Attendance is **read-only** in the dashboard by design.
 
-## Backend contract (names only)
+## Authentication & access gate
+
+The dashboard is a private workspace: **every** route except the login page, `/api/health` and static brand assets requires
+a verified session. There is no preview/demo login and no client-side session state.
+
+| Layer | File | What it does |
+| --- | --- | --- |
+| Edge gate | `proxy.ts` | Runs before any render. Anonymous requests to dashboard routes → `307 /login?next=<path>`; anonymous requests to `/api/*` → `401 {"error":"unauthenticated"}`. Signed-in visitors hitting `/login` are sent on to the safe `next` path. |
+| Server guards | `lib/auth/guards.ts` | `requireDashboardSession()` in the dashboard layout, every dashboard page (first statement, before any data fetch) and the shell data loader — so the gate does not depend on the proxy alone. |
+| Session verification | `lib/auth/session-core.ts` | One definition of "signed in": forwards the request cookies to `GRITGRID_API_BASE_URL` + `GET /auth/me` and accepts only a response with a verified identity and a known role. Anything else (no config, no cookie, 401/403, 404/405, network error, malformed body) is unauthenticated. |
+| Login page | `app/login/page.tsx` | First screen for anonymous users, including deep links. Shows the gate status (not configured / temporarily unavailable / sign in), the sign-in form and a safe "check again" link. |
+| Sign-in proxy (BFF) | `app/api/auth/login/route.ts` | Same-origin-checked `POST` endpoint. The browser only ever posts credentials to this route; the server is the only place a credential or token could be handled. **Fail-closed today:** see below. |
+| Sign-out | `app/api/auth/logout/route.ts` | Same-origin-checked `POST`; clears every cookie on this origin (the cookie forwarded to `/auth/me`) and redirects to `/login`. |
+
+**Current backend status (fail-closed).** The configured Render service `gritgrid-ai` is reachable (`GET /` and `GET /health`
+answer `200`), but the documented session endpoint `GET /auth/me` returns `404`, and no sign-in endpoint is published in the
+contract. Until the backend exposes it:
+
+- the login page says **"Sign-in is not configured yet"** and keeps access closed;
+- `POST /api/auth/login` answers `503 {"error":"not_configured"}` and **never** issues a session or cookie;
+- there is no server-side sign-out call to make, so logout is local cookie removal (no token is stored on this server).
+
+When the backend publishes the contract, only `lib/auth/session-core.ts` (verification, already wired to `GET /auth/me`) and
+`app/api/auth/login/route.ts` (forward credentials, relay the session cookie as `httpOnly`, `Secure`, `SameSite` on this
+origin) need to change — the gate, guards, pages and UI stay as they are.
+
+### Backend contract (names only)
 
 All paths are relative to `GRITGRID_API_BASE_URL`. See `lib/backend/endpoints.ts` (`ENDPOINTS`).
+
+Auth-related endpoints used by the dashboard: `GET /auth/me` (documented, currently `404` on the deployed service).
+No sign-in (`POST`) or sign-out endpoint is documented or assumed — see "Authentication & access gate".
+
 
 | Endpoint | Method | Used by | Expected payload |
 | --- | --- | --- | --- |
@@ -104,8 +134,7 @@ UI and every generated asset.
   + optional subtitle). Uses inline SVG with `size`, `detail="full" | "simple"` (auto-simplified at ≤48px), and
   `label` for standalone accessible naming (decorative when adjacent text already names the brand).
 - Used in: sidebar header (expanded = tile + wordmark, collapsed = tile), mobile drawer header, mobile top bar,
-  top-bar breadcrumb, preview-session profile button/menu (real signed-in users keep their avatar icon), Company
-  profile card in Settings, loading row, not-found empty state and footer.
+  top-bar breadcrumb, login card, Company profile card in Settings, loading row, not-found empty state and footer.
 - `scripts/generate-brand-assets.mjs` (`npm run brand:assets`) regenerates everything from `logo-art.ts`:
   `public/brand/gritgrid-logo.svg` (transparent master), `gritgrid-logo-simple.svg`, `gritgrid-logo-tile.svg`,
   `public/brand/icons/icon-{16,32,48,64,96,128,192,256,384,512}.png`, `icon-maskable-{192,512}.png`,
@@ -116,8 +145,16 @@ UI and every generated asset.
 
 ## Security model
 
-- **Authentication** is resolved server-side from `GET /auth/me` using the incoming request cookies (`lib/auth/session.ts`). If the
-  backend cannot verify a session, the workspace runs in a clearly labelled read-only preview state — no synthetic identities.
+- **Authentication** is resolved server-side from `GET /auth/me` using the incoming request cookies (`lib/auth/session.ts`).
+  Unverified requests are redirected to `/login` (or `401` for `/api/*`) by `proxy.ts` and again by `requireDashboardSession()`
+  in the layout, every page and the shell loader. No synthetic identities, no preview session, no bypass.
+- **Session storage**: only cookies set server-side on this origin (httpOnly, Secure in production, SameSite) carry a session;
+  nothing is kept in `localStorage`, `sessionStorage`, `NEXT_PUBLIC_*` variables or frontend code. Logout clears every cookie
+  on this origin.
+- **Sign-in is server-side only**: the form posts to `POST /api/auth/login` (same-origin checked), which fails closed with
+  `503 not_configured` until the backend publishes a sign-in endpoint.
+- **Return path sanitising** (`lib/auth/policy.ts`): `next` must be an internal dashboard path — absolute URLs,
+  protocol-relative paths, backslashes, control characters, `/login` itself and `/api/*` all fall back to `/`.
 - **Authorization**: every mutation (server actions in `lib/actions/*`) calls `authorize(capability)` first, which fails closed:
   session required, then the role capability (`admin`, `operations`, `viewer` — see `lib/auth/permissions.ts`).
   UI controls are also disabled with a visible reason when the capability is missing.
@@ -137,16 +174,20 @@ UI and every generated asset.
 ## Project layout
 
 ```
-app/(dashboard)/…        Routes (all 15 navigation destinations + detail pages)
+app/(dashboard)/…        Routes (all 15 navigation destinations + detail pages) — session-gated
+app/login/page.tsx       Sign-in screen (first screen for anonymous visitors)
+app/api/auth/login/      BFF sign-in route (fail-closed until the backend contract exists)
+app/api/auth/logout/     Sign-out route (clears origin cookies)
 app/api/health/route.ts  Sanitised live health payload for System Health
+proxy.ts                 Edge gate: dashboard routes → /login, /api/* → 401 when unauthenticated
 components/layout/       App shell: collapsible dark-purple sidebar, mobile nav, top bar, command palette, notifications, profile
 components/ui/           Tokens-based primitives (badge, card, button, form, overlay, table, states)
 components/charts/       Recharts wrappers and progress bars
 components/modules/      Feature views (activity, employees, attendance, WhatsApp, inquiries, projects, tasks, orchestration, …)
-lib/backend/             Server-only fetch client, circuit breaker, endpoint map
+lib/backend/             Server-only fetch client, circuit breaker, endpoint map, env config
 lib/services/            Typed adapters: live backend or clearly-labelled preview fallback
 lib/preview/             Isolated, deterministic preview datasets (safe to delete once endpoints exist)
-lib/auth/                Session, capability model, server action guard
+lib/auth/                Session verification, access policy, capability model, server action guard
 lib/actions/             Server actions with Zod validation, authorization and audit
 lib/audit/               In-process audit buffer for sensitive attempts
 ```
