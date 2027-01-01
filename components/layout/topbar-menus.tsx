@@ -183,7 +183,7 @@ export function ProfileMenu({ session }: { session: ShellData["session"] }) {
             </form>
           </div>
           <div className="border-t border-line bg-surface-2/50 px-4 py-2.5 text-[11px] leading-relaxed text-faint">
-            Session verification is handled server-side by the GritGrid backend.
+            Sessions are verified server-side and stored in httpOnly cookies.
           </div>
         </MenuPanel>
       ) : null}

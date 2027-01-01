@@ -5,10 +5,15 @@
  */
 
 export const LOGIN_PATH = "/login";
+export const FORGOT_PASSWORD_PATH = "/forgot-password";
+export const OWNER_SETUP_PATH = "/owner-setup";
+export const SET_PASSWORD_PATH = "/set-password";
 
 /** Exact paths that stay reachable without a session. */
 const PUBLIC_PATHS = new Set([
   LOGIN_PATH,
+  FORGOT_PASSWORD_PATH,
+  OWNER_SETUP_PATH,
   "/api/health",
   "/api/auth/login",
   "/api/auth/logout",
@@ -20,6 +25,12 @@ const PUBLIC_PATHS = new Set([
 /** Public asset prefixes (brand marks, icons, social image). */
 const PUBLIC_PREFIXES = ["/brand/"];
 
+/**
+ * The only destinations a session that still has to replace its temporary
+ * password may reach: the set-password page itself and sign-out.
+ */
+const PASSWORD_CHANGE_ALLOWED_PATHS = new Set([SET_PASSWORD_PATH, "/api/auth/logout"]);
+
 export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname)) return true;
   return PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
@@ -27,6 +38,10 @@ export function isPublicPath(pathname: string): boolean {
 
 export function isDashboardApiPath(pathname: string): boolean {
   return pathname === "/api" || pathname.startsWith("/api/");
+}
+
+export function isPasswordChangeAllowedPath(pathname: string): boolean {
+  return PASSWORD_CHANGE_ALLOWED_PATHS.has(pathname);
 }
 
 const MAX_NEXT_LENGTH = 512;

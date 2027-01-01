@@ -50,36 +50,79 @@ Additional truthfulness rules baked into the UI:
 
 ## Authentication & access gate
 
-The dashboard is a private workspace: **every** route except the login page, `/api/health` and static brand assets requires
-a verified session. There is no preview/demo login and no client-side session state.
+The dashboard is a private workspace: **every** route except the public sign-in pages (`/login`, `/owner-setup`,
+`/forgot-password`), `/api/health`, the auth endpoints and static brand assets requires a verified session. There is no
+preview/demo login and no client-side session state.
+
+Sessions come from one of two sources, checked in this order:
+
+1. **Interim single-owner sign-in** — one owner email + one PBKDF2 password hash kept in server-only environment
+   variables. This is the only working sign-in until the gritgrid-ai backend ships its own auth. It is verified on this
+   server, **not** by the backend.
+2. **GritGrid identity backend** — cookies forwarded to `GRITGRID_API_BASE_URL` + `GET /auth/me`, accepted only with a
+   verified identity and a known role. Kept wired for when the backend publishes its contract (currently `404`, see below).
 
 | Layer | File | What it does |
 | --- | --- | --- |
-| Edge gate | `proxy.ts` | Runs before any render. Anonymous requests to dashboard routes → `307 /login?next=<path>`; anonymous requests to `/api/*` → `401 {"error":"unauthenticated"}`. Signed-in visitors hitting `/login` are sent on to the safe `next` path. |
-| Server guards | `lib/auth/guards.ts` | `requireDashboardSession()` in the dashboard layout, every dashboard page (first statement, before any data fetch) and the shell data loader — so the gate does not depend on the proxy alone. |
-| Session verification | `lib/auth/session-core.ts` | One definition of "signed in": forwards the request cookies to `GRITGRID_API_BASE_URL` + `GET /auth/me` and accepts only a response with a verified identity and a known role. Anything else (no config, no cookie, 401/403, 404/405, network error, malformed body) is unauthenticated. |
-| Login page | `app/login/page.tsx` | First screen for anonymous users, including deep links. Shows the gate status (not configured / temporarily unavailable / sign in), the sign-in form and a safe "check again" link. |
-| Sign-in proxy (BFF) | `app/api/auth/login/route.ts` | Same-origin-checked `POST` endpoint. The browser only ever posts credentials to this route; the server is the only place a credential or token could be handled. **Fail-closed today:** see below. |
-| Sign-out | `app/api/auth/logout/route.ts` | Same-origin-checked `POST`; clears every cookie on this origin (the cookie forwarded to `/auth/me`) and redirects to `/login`. |
+| Edge gate | `proxy.ts` | Runs before any render. Anonymous requests to dashboard routes → `307 /login?next=<path>`; anonymous requests to `/api/*` → `401 {"error":"unauthenticated"}`. Signed-in visitors hitting `/login` are sent on to the safe `next` path. A temporary-password session is confined to `/set-password` + sign-out (other pages → `/set-password`, other `/api/*` → `403 {"error":"password_change_required"}`). |
+| Server guards | `lib/auth/guards.ts` | `requireDashboardSession()` in the dashboard layout, every dashboard page (first statement, before any data fetch) and the shell data loader; `authorize()` denies every mutation for a temporary-password session — so the gate does not depend on the proxy alone. |
+| Session verification | `lib/auth/session-core.ts` | One definition of "signed in": owner session first (`lib/auth/owner.ts`), then backend `GET /auth/me`. Anything else (no config, no cookie, bad signature, expired, rotated hash, 401/403, 404/405, network error, malformed body) is unauthenticated. |
+| Owner auth core | `lib/auth/owner.ts`, `lib/auth/owner-password.ts` | Env-config parsing (fail closed), PBKDF2-SHA256 verification in constant time, HMAC-signed session token with a fingerprint of the current hash + must-change flag, Web Crypto hash generator shared with the browser tools. No new dependencies. |
+| Login page | `app/login/page.tsx` | Anonymous entry point. Shows the gate status (not configured / temporarily unavailable / sign in); disables the form when sign-in is not configured; links to Forgot password and Owner setup. |
+| Sign-in route (BFF) | `app/api/auth/login/route.ts` | Same-origin-checked `POST`. Verifies email + password on the server only, generic `401 "Invalid email or password."` for every mismatch, in-memory per-instance throttle + fixed failure delay, issues the httpOnly `Secure` `SameSite=Lax` cookie. Missing/malformed env → `503 not_configured`, never a fallback. |
+| Sign-out | `app/api/auth/logout/route.ts` | Same-origin-checked `POST`; clears every cookie on this origin (owner session included) and redirects to `/login`. |
+| Owner setup | `app/owner-setup/page.tsx` | Public page that grants nothing: browser-only WebCrypto generator for a temporary password hash, shown once with copy + the exact Vercel steps. The temporary password never leaves the browser and is never stored. |
+| Set password | `app/set-password/page.tsx` | Only reachable by a temporary-password session. New + confirm password (min 12 chars), browser-only hash, shown once + copy, activation steps for Vercel. Transparent that there is no database: updating `GRITGRID_OWNER_PASSWORD_HASH` + `GRITGRID_OWNER_MUST_CHANGE_PASSWORD=false` and redeploying is what activates it. |
+| Forgot password | `app/forgot-password/page.tsx` | Explains that no reset email is sent (no mail provider / account DB yet), never claims one was, and walks through recovery via Vercel project access. |
 
-**Current backend status (fail-closed).** The configured Render service `gritgrid-ai` is reachable (`GET /` and `GET /health`
-answer `200`), but the documented session endpoint `GET /auth/me` returns `404`, and no sign-in endpoint is published in the
-contract. Until the backend exposes it:
+### Interim owner sign-in setup
 
-- the login page says **"Sign-in is not configured yet"** and keeps access closed;
-- `POST /api/auth/login` answers `503 {"error":"not_configured"}` and **never** issues a session or cookie;
-- there is no server-side sign-out call to make, so logout is local cookie removal (no token is stored on this server).
+Server-only environment variables (never `NEXT_PUBLIC_`, never committed; `/.env.example` holds empty placeholders only):
 
-When the backend publishes the contract, only `lib/auth/session-core.ts` (verification, already wired to `GET /auth/me`) and
-`app/api/auth/login/route.ts` (forward credentials, relay the session cookie as `httpOnly`, `Secure`, `SameSite` on this
-origin) need to change — the gate, guards, pages and UI stay as they are.
+| Variable | Value |
+| --- | --- |
+| `GRITGRID_OWNER_EMAIL` | The single owner email allowed to sign in. |
+| `GRITGRID_OWNER_PASSWORD_HASH` | `pbkdf2-sha256$600000$<saltB64>$<hashB64>` — PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte random salt, 32-byte hash. Generated in the browser at `/owner-setup` or `/set-password`. |
+| `GRITGRID_OWNER_MUST_CHANGE_PASSWORD` | `true` while a temporary password must be replaced (restricted session), `false` for the permanent password. |
+| `GRITGRID_SESSION_SECRET` | Long random signing secret (at least 32 chars, e.g. `openssl rand -base64 48`). |
+
+Owner setup steps:
+
+1. Open `/owner-setup` and generate a hash for a temporary password (copy the hash — shown once). The temporary password
+   stays in your browser; keep it in your password manager until first sign-in.
+2. In Vercel → Project Settings → Environment Variables: set all four variables for Production —
+   `GRITGRID_OWNER_EMAIL`, `GRITGRID_OWNER_PASSWORD_HASH` (the copied hash), `GRITGRID_OWNER_MUST_CHANGE_PASSWORD=true`,
+   `GRITGRID_SESSION_SECRET`. Treat the hash and secret as secrets.
+3. Redeploy. Environment changes reach the app only after a redeploy.
+4. Sign in at `/login` with the email + temporary password → you are redirected to `/set-password` (only that page and
+   sign-out are reachable).
+5. Generate the permanent password hash at `/set-password`; in Vercel replace `GRITGRID_OWNER_PASSWORD_HASH` with it and
+   set `GRITGRID_OWNER_MUST_CHANGE_PASSWORD=false`; redeploy; sign in again with the new password. The temporary password
+   and any earlier session cookie stop working.
+
+Security properties:
+
+- **Fail closed** — any missing or malformed variable disables sign-in (`503 not_configured`); there are no default,
+  demo or shared credentials anywhere in the code, docs or `.env.example`.
+- **Session cookie** — `gg_owner_session`, HMAC-SHA256 signed with `GRITGRID_SESSION_SECRET`, `httpOnly`, `Secure`,
+  `SameSite=Lax`, `Path=/`, with expiry (15 min for a temporary-password session, 8 h otherwise). The signed token embeds
+  a fingerprint of the current password hash + must-change flag, so rotating the hash (or the secret) invalidates every
+  existing session. Signing out clears all cookies on this origin.
+- **Passwords/hashes are never logged**; verification uses constant-time comparison, a generic invalid-credentials
+  message and a small fixed delay. The in-memory throttle (5 failures / 10 min per client IP) is best effort per server
+  instance — no shared store is provisioned yet.
+- **Limitations (by design, interim):** a single owner, no database persistence, activation requires a Vercel env update +
+  redeploy, and no email-based reset. The UI says so instead of faking persistence or sending mail. Sessions are verified
+  by this server against env credentials — the GritGrid backend has not verified them.
 
 ### Backend contract (names only)
 
 All paths are relative to `GRITGRID_API_BASE_URL`. See `lib/backend/endpoints.ts` (`ENDPOINTS`).
 
 Auth-related endpoints used by the dashboard: `GET /auth/me` (documented, currently `404` on the deployed service).
-No sign-in (`POST`) or sign-out endpoint is documented or assumed — see "Authentication & access gate".
+No sign-in (`POST`) or sign-out endpoint is documented or assumed — while the backend stays at `404`, the interim owner
+sign-in above is the only gate that can open; once the backend publishes its contract, sign-in can move to it and the
+owner path can be retired.
 
 
 | Endpoint | Method | Used by | Expected payload |
