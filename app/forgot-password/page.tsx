@@ -8,7 +8,7 @@ import { LOGIN_PATH, OWNER_SETUP_PATH } from "@/lib/auth/policy";
 
 export const metadata: Metadata = {
   title: "Recover owner access",
-  description: "How the GritGrid dashboard owner recovers access without an automated email reset.",
+  description: "How the GritGrid dashboard owners recover access without an automated email reset.",
   robots: { index: false, follow: false },
 };
 
@@ -31,8 +31,9 @@ export default function ForgotPasswordPage() {
           Recover owner access
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          The owner sign-in is a single env-configured credential until the GritGrid backend provides its own accounts.
-          Here is exactly what does and does not work today.
+          Owner sign-in is configured through server environment variables: owner 1 (the original owner) and an
+          optional owner 2, each with their own email, password hash and must-change flag. Here is exactly what does and
+          does not work today for either owner.
         </p>
 
         <div
@@ -44,8 +45,8 @@ export default function ForgotPasswordPage() {
             <p className="text-[13px] font-semibold text-warn">No reset email is sent</p>
             <p className="mt-1">
               There is no mail provider and no account database connected to this dashboard yet, so password reset by
-              email is not available. Submitting an email address here would not send anything — this page will not
-              pretend otherwise, and it never checks or reveals whether an email matches the owner account.
+              email is not available for either owner. Submitting an email address here would not send anything — this
+              page will not pretend otherwise, and it never checks or reveals whether an email matches an owner account.
             </p>
           </div>
         </div>
@@ -55,10 +56,14 @@ export default function ForgotPasswordPage() {
             Recovery through Vercel project access
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted">
-            Only people who can edit this project&apos;s environment variables can recover access. If that is not you,
-            ask a teammate on the Vercel team to walk through these steps with you.
+            Only people who can edit this project&apos;s environment variables can recover access. Each owner has a
+            separate set of variables and separate sessions, so recovering one owner leaves the other owner&apos;s
+            password and sessions working. If Vercel access is not yours, ask a teammate on the Vercel team to walk
+            through these steps with you.
           </p>
-          <div className="mt-4">
+
+          <h3 className="mt-5 text-[13px] font-semibold text-ink">Owner 1 — original variables</h3>
+          <div className="mt-3">
             <EnvSteps
               steps={[
                 {
@@ -79,19 +84,20 @@ export default function ForgotPasswordPage() {
                   ),
                 },
                 {
-                  title: "Update the environment variables",
+                  title: "Update owner 1's environment variables",
                   detail: (
                     <>
                       In Vercel → <strong className="text-ink">Project Settings → Environment Variables</strong>,
                       replace <EnvVar>GRITGRID_OWNER_PASSWORD_HASH</EnvVar> with the new hash and set{" "}
-                      <EnvVar>GRITGRID_OWNER_MUST_CHANGE_PASSWORD</EnvVar> to <EnvVar>true</EnvVar>.
+                      <EnvVar>GRITGRID_OWNER_MUST_CHANGE_PASSWORD</EnvVar> to <EnvVar>true</EnvVar>. Leave{" "}
+                      <EnvVar>GRITGRID_OWNER_EMAIL</EnvVar> as it is.
                     </>
                   ),
                 },
                 {
                   title: "Redeploy",
                   detail:
-                    "The redeploy applies the new hash. The previous password and any session signed in with it stop working.",
+                    "The redeploy is what applies the new hash. Owner 1's previous password and any session signed in with it stop working; owner 2 is not affected.",
                 },
                 {
                   title: "Sign in and choose a permanent password",
@@ -101,8 +107,72 @@ export default function ForgotPasswordPage() {
                       <Link href={LOGIN_PATH} className="font-semibold text-lavender-blue hover:underline">
                         the sign-in page
                       </Link>{" "}
-                      with the temporary password. You will be taken straight to <EnvVar>/set-password</EnvVar> and
-                      cannot open the dashboard until you generate your permanent password.
+                      with owner 1&apos;s email and the temporary password. You will be taken straight to{" "}
+                      <EnvVar>/set-password</EnvVar> and cannot open the dashboard until you generate the permanent
+                      password, replace <EnvVar>GRITGRID_OWNER_PASSWORD_HASH</EnvVar> with that hash, set{" "}
+                      <EnvVar>GRITGRID_OWNER_MUST_CHANGE_PASSWORD</EnvVar> to <EnvVar>false</EnvVar>, and redeploy.
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </div>
+
+          <h3 className="mt-6 text-[13px] font-semibold text-ink">
+            Owner 2 — second owner (optional, OWNER2 variables)
+          </h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            Owner 2 exists only when all three variables below are set. Owner 2 reuses{" "}
+            <EnvVar>GRITGRID_SESSION_SECRET</EnvVar> — do not add a second secret.
+          </p>
+          <div className="mt-3">
+            <EnvSteps
+              steps={[
+                {
+                  title: "Generate a new temporary hash",
+                  detail: (
+                    <>
+                      Open{" "}
+                      <Link
+                        href={OWNER_SETUP_PATH}
+                        className="inline-flex items-center gap-1 font-semibold text-lavender-blue hover:underline"
+                      >
+                        Owner setup
+                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                      </Link>{" "}
+                      and create a temporary password hash for owner 2 in your browser.
+                    </>
+                  ),
+                },
+                {
+                  title: "Update owner 2's environment variables",
+                  detail: (
+                    <>
+                      In Vercel → <strong className="text-ink">Project Settings → Environment Variables</strong>, set{" "}
+                      <EnvVar>GRITGRID_OWNER2_PASSWORD_HASH</EnvVar> to the new hash and{" "}
+                      <EnvVar>GRITGRID_OWNER2_MUST_CHANGE_PASSWORD</EnvVar> to <EnvVar>true</EnvVar>. Keep{" "}
+                      <EnvVar>GRITGRID_OWNER2_EMAIL</EnvVar> as it is; it must stay different from{" "}
+                      <EnvVar>GRITGRID_OWNER_EMAIL</EnvVar>, otherwise owner 2 is disabled.
+                    </>
+                  ),
+                },
+                {
+                  title: "Redeploy",
+                  detail:
+                    "The redeploy is what applies the new hash. Owner 2's previous password and any session signed in with it stop working; owner 1's password and sessions are not affected.",
+                },
+                {
+                  title: "Sign in and choose a permanent password",
+                  detail: (
+                    <>
+                      Sign in at{" "}
+                      <Link href={LOGIN_PATH} className="font-semibold text-lavender-blue hover:underline">
+                        the sign-in page
+                      </Link>{" "}
+                      with <EnvVar>GRITGRID_OWNER2_EMAIL</EnvVar> and the temporary password. You will be taken to{" "}
+                      <EnvVar>/set-password</EnvVar>, which lists the OWNER2 variables, until you replace{" "}
+                      <EnvVar>GRITGRID_OWNER2_PASSWORD_HASH</EnvVar>, set{" "}
+                      <EnvVar>GRITGRID_OWNER2_MUST_CHANGE_PASSWORD</EnvVar> to <EnvVar>false</EnvVar>, and redeploy.
                     </>
                   ),
                 },
@@ -112,8 +182,10 @@ export default function ForgotPasswordPage() {
         </section>
 
         <p className="mt-6 border-t border-line/80 pt-4 text-xs leading-relaxed text-faint">
-          Email-based reset will be added when the dashboard is connected to a mail provider and account backend. Until
-          then, recovering through Vercel access is the intended, secure path.
+          Rotating one owner&apos;s hash or must-change flag signs out only that owner — the other owner&apos;s sessions
+          stay valid. Replacing <EnvVar>GRITGRID_SESSION_SECRET</EnvVar> signs out both owners on every device. Email-based
+          reset will be added when the dashboard is connected to a mail provider and account backend. Until then,
+          recovering through Vercel access is the intended, secure path.
         </p>
 
         <div className="mt-5">

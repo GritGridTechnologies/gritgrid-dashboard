@@ -31,8 +31,9 @@ export default function OwnerSetupPage() {
           Create a temporary owner password hash
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          The dashboard&apos;s interim owner sign-in stores one email and one password hash in server environment
-          variables. This page turns a temporary password into that hash — entirely inside your browser.
+          The dashboard&apos;s interim owner sign-in stores up to two owners in server environment variables: owner 1
+          (the original variables) and an optional owner 2 with its own OWNER2 variables. This page turns a temporary
+          password into the hash either owner needs — entirely inside your browser.
         </p>
 
         <div role="note" className="mt-5 flex items-start gap-3 rounded-xl border border-line bg-surface-2/70 px-4 py-3.5">

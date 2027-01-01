@@ -5,6 +5,7 @@ import { SetPasswordForm } from "@/components/auth/set-password-form";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { requirePasswordChangeSession } from "@/lib/auth/guards";
+import { ownerEnvNames } from "@/lib/auth/owner";
 
 export const metadata: Metadata = {
   title: "Set your password",
@@ -15,7 +16,9 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function SetPasswordPage() {
-  const viewer = await requirePasswordChangeSession();
+  const { viewer, ownerSlot } = await requirePasswordChangeSession();
+  const slot = ownerSlot ?? "owner1";
+  const ownerLabel = slot === "owner2" ? "Owner 2 (second owner)" : "Owner 1";
 
   return (
     <main className="relative isolate flex min-h-dvh items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
@@ -45,9 +48,9 @@ export default async function SetPasswordPage() {
               You signed in with a temporary password
             </p>
             <p className="mt-1">
-              Signed in as <span className="font-semibold text-ink">{viewer.email}</span>. Until you replace the
-              temporary password, only this page and sign-out are available — the dashboard and its data routes stay
-              closed.
+              Signed in as <span className="font-semibold text-ink">{viewer.email}</span> ({ownerLabel}). Until you
+              replace the temporary password, only this page and sign-out are available — the dashboard and its data
+              routes stay closed.
             </p>
           </div>
         </div>
@@ -59,7 +62,7 @@ export default async function SetPasswordPage() {
         </p>
 
         <div className="mt-6">
-          <SetPasswordForm />
+          <SetPasswordForm envNames={ownerEnvNames(slot)} ownerLabel={ownerLabel} />
         </div>
 
         <div className="mt-7 border-t border-line/80 pt-4">

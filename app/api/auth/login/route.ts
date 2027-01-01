@@ -5,8 +5,9 @@ import {
   OWNER_SESSION_COOKIE,
   createOwnerSessionToken,
   ownerEmailMatches,
-  readOwnerConfig,
+  readOwnerCatalog,
   verifyOwnerPassword,
+  type OwnerConfig,
 } from "@/lib/auth/owner";
 import { checkLoginRateLimit, clearLoginFailures, recordLoginFailure } from "@/lib/auth/rate-limit";
 import { SET_PASSWORD_PATH } from "@/lib/auth/policy";
@@ -49,10 +50,11 @@ function delay(ms: number): Promise<void> {
 
 /**
  * Interim owner sign-in. Credentials are verified only on this server against
- * the env-configured owner email and PBKDF2 password hash, then a signed,
- * httpOnly session cookie is issued. Every failure path answers the same
- * generic message, and a missing or malformed configuration fails closed
- * with 503 — no fallback credentials exist anywhere in the app.
+ * the env-configured owner emails and PBKDF2 password hashes (owner 1 and an
+ * optional owner 2), then a signed, httpOnly session cookie naming that owner
+ * is issued. Every failure path answers the same generic message, and a
+ * missing or malformed configuration fails closed with 503 — no fallback
+ * credentials exist anywhere in the app.
  */
 export async function POST(request: NextRequest) {
   if (!isSameOriginRequest(request)) {
@@ -92,8 +94,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const configState = readOwnerConfig();
-  if (configState.status !== "configured") {
+  const { owners } = readOwnerCatalog();
+  if (owners.length === 0) {
     return NextResponse.json(
       {
         error: "not_configured",
@@ -105,16 +107,26 @@ export async function POST(request: NextRequest) {
   }
 
   const { email, password } = parsed.data;
-  const { config } = configState;
 
-  // Both checks always run so an unknown email and a wrong password cost the
-  // same work and return the same message.
-  const [emailMatches, passwordMatches] = await Promise.all([
-    ownerEmailMatches(email, config.email),
-    verifyOwnerPassword(password, config.passwordHash),
-  ]);
+  // Email and password checks always run for every configured owner so an
+  // unknown email, the other owner's email and a wrong password cost the same
+  // work and return the same message.
+  const outcomes = await Promise.all(
+    owners.map(async (owner) => {
+      const [emailMatches, passwordMatches] = await Promise.all([
+        ownerEmailMatches(email, owner.email),
+        verifyOwnerPassword(password, owner.passwordHash),
+      ]);
+      return emailMatches && passwordMatches ? owner : null;
+    }),
+  );
 
-  if (!emailMatches || !passwordMatches) {
+  // Duplicate owner emails are already rejected by readOwnerCatalog; requiring
+  // exactly one match keeps an ambiguous configuration from ever signing in.
+  const matches = outcomes.filter((owner): owner is OwnerConfig => owner !== null);
+  const matched = matches.length === 1 ? matches[0] : null;
+
+  if (!matched) {
     recordLoginFailure(key);
     await delay(FAILURE_DELAY_MS);
     return NextResponse.json(
@@ -125,8 +137,8 @@ export async function POST(request: NextRequest) {
 
   clearLoginFailures(key);
 
-  const { token, maxAgeSeconds } = await createOwnerSessionToken(config);
-  const mustChangePassword = config.mustChangePassword;
+  const { token, maxAgeSeconds } = await createOwnerSessionToken(matched);
+  const mustChangePassword = matched.mustChangePassword;
 
   const response = NextResponse.json(
     {

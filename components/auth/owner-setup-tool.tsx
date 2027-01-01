@@ -78,7 +78,7 @@ export function OwnerSetupTool() {
 
         <section aria-labelledby="activate-heading">
           <h2 id="activate-heading" className="text-sm font-semibold text-ink">
-            Activate it in Vercel
+            Activate owner 1 in Vercel
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-muted">
             Nothing is enabled until these server-only variables are saved and the project is redeployed. There is no
@@ -140,6 +140,79 @@ export function OwnerSetupTool() {
             Keep the temporary password in your password manager until you have signed in, then discard it. Never
             prefix any of these variables with <EnvVar>NEXT_PUBLIC_</EnvVar>, and never commit the hash or secret.
           </p>
+        </section>
+
+        <section aria-labelledby="second-owner-heading">
+          <h2 id="second-owner-heading" className="text-sm font-semibold text-ink">
+            Add a second owner (optional)
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            Owner 1 keeps working exactly as it does now. A second owner has their own email, password hash and
+            must-change flag, shares <EnvVar>GRITGRID_SESSION_SECRET</EnvVar>, and gets the same full dashboard access
+            after signing in at <EnvVar>/login</EnvVar>. Leave the three OWNER2 variables unset to keep owner 1 only; if
+            they are partially set, malformed, or use the same email as owner 1, owner 2 stays disabled (fail closed)
+            while owner 1 keeps working.
+          </p>
+          <div className="mt-4">
+            <EnvSteps
+              steps={[
+                {
+                  title: "Generate a temporary hash for owner 2",
+                  detail: (
+                    <>
+                      Type a temporary password for the second owner into the generator on this page and copy the hash
+                      shown above (it is displayed once). The password itself never leaves your browser.
+                    </>
+                  ),
+                },
+                {
+                  title: "Add these three variables for Production",
+                  detail: (
+                    <ul className="mt-1 space-y-1.5">
+                      <li>
+                        <EnvVar>GRITGRID_OWNER2_EMAIL</EnvVar> — the second owner&apos;s email address. It must differ
+                        from <EnvVar>GRITGRID_OWNER_EMAIL</EnvVar>.
+                      </li>
+                      <li>
+                        <EnvVar>GRITGRID_OWNER2_PASSWORD_HASH</EnvVar> — paste the hash generated above.
+                      </li>
+                      <li>
+                        <EnvVar>GRITGRID_OWNER2_MUST_CHANGE_PASSWORD</EnvVar> — set to <EnvVar>true</EnvVar> so the first
+                        sign-in has to replace this temporary password.
+                      </li>
+                    </ul>
+                  ),
+                },
+                {
+                  title: "Reuse the existing session secret",
+                  detail: (
+                    <>
+                      Both owners share <EnvVar>GRITGRID_SESSION_SECRET</EnvVar> — do not create a second secret. Do not
+                      change it either: replacing it would sign both owners out everywhere.
+                    </>
+                  ),
+                },
+                {
+                  title: "Save, then redeploy",
+                  detail:
+                    "Environment changes only reach the running app after a redeploy — the redeploy is what activates owner 2. No reset email is sent to either owner.",
+                },
+                {
+                  title: "Sign in as the second owner and set a password",
+                  detail: (
+                    <>
+                      Open <Link href={LOGIN_PATH} className="font-semibold text-lavender-blue hover:underline">the
+                      sign-in page</Link> with <EnvVar>GRITGRID_OWNER2_EMAIL</EnvVar> and the temporary password. You
+                      will be sent to <EnvVar>/set-password</EnvVar>, which shows the OWNER2 variable names. Replace{" "}
+                      <EnvVar>GRITGRID_OWNER2_PASSWORD_HASH</EnvVar> with the permanent hash it generates, set{" "}
+                      <EnvVar>GRITGRID_OWNER2_MUST_CHANGE_PASSWORD</EnvVar> to <EnvVar>false</EnvVar>, redeploy, then
+                      sign in again. Owner 1&apos;s variables, password and sessions stay untouched.
+                    </>
+                  ),
+                },
+              ]}
+            />
+          </div>
         </section>
 
         <button type="button" onClick={handleReset} className={buttonClasses("secondary", "md", "w-full")}>
