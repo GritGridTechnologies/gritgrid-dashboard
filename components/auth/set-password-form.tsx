@@ -12,13 +12,20 @@ import { LOGIN_PATH } from "@/lib/auth/policy";
 
 const MIN_PASSWORD_LENGTH = 12;
 
+type SetPasswordFormProps = {
+  /** Environment variable names belonging to the owner who is signed in. */
+  envNames: { email: string; passwordHash: string; mustChangePassword: string };
+  /** Human label for that owner, e.g. "Owner 1" or "Owner 2 (second owner)". */
+  ownerLabel: string;
+};
+
 /**
  * Derives the permanent owner password hash entirely in the browser. It is not
  * persisted anywhere: activation happens when the owner pastes the hash into
  * Vercel and redeploys, which this UI states plainly instead of pretending to
  * save the password.
  */
-export function SetPasswordForm() {
+export function SetPasswordForm({ envNames, ownerLabel }: SetPasswordFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +85,8 @@ export function SetPasswordForm() {
           <p className="mt-1 text-xs leading-relaxed text-muted">
             This dashboard has no database yet, so nothing was saved on the server by this page. The new password
             becomes the real one only when the environment below is updated and redeployed — until then your temporary
-            password remains the only sign-in that works.
+            password remains the only sign-in that works. The steps update only the variables belonging to{" "}
+            <strong className="text-ink">{ownerLabel}</strong>; the other owner&apos;s variables stay untouched.
           </p>
           <div className="mt-4">
             <EnvSteps
@@ -88,7 +96,8 @@ export function SetPasswordForm() {
                   detail: (
                     <>
                       In Vercel → <strong className="text-ink">Project Settings → Environment Variables</strong>,
-                      replace the value of <EnvVar>GRITGRID_OWNER_PASSWORD_HASH</EnvVar> with the hash above.
+                      replace the value of <EnvVar>{envNames.passwordHash}</EnvVar> with the hash above. It is the hash
+                      for the owner identified by <EnvVar>{envNames.email}</EnvVar> ({ownerLabel}).
                     </>
                   ),
                 },
@@ -96,14 +105,14 @@ export function SetPasswordForm() {
                   title: "Turn off the forced change",
                   detail: (
                     <>
-                      Set <EnvVar>GRITGRID_OWNER_MUST_CHANGE_PASSWORD</EnvVar> to <EnvVar>false</EnvVar>.
+                      Set <EnvVar>{envNames.mustChangePassword}</EnvVar> to <EnvVar>false</EnvVar>.
                     </>
                   ),
                 },
                 {
                   title: "Redeploy the project",
                   detail:
-                    "A redeploy applies the new environment. Your current temporary session stops working at that point because the stored hash no longer matches it.",
+                    "A redeploy applies the new environment. Your current temporary session stops working at that point because the stored hash no longer matches it; the other owner's sessions are not affected.",
                 },
                 {
                   title: "Sign in again with your new password",
@@ -119,8 +128,9 @@ export function SetPasswordForm() {
             />
           </div>
           <p className="mt-4 text-xs leading-relaxed text-faint">
-            Rotating the hash also invalidates every earlier session cookie. Keep{" "}
-            <EnvVar>GRITGRID_SESSION_SECRET</EnvVar> as it is unless you also want to sign out every device.
+            Rotating this owner&apos;s hash also invalidates every earlier session cookie issued to {ownerLabel} — and
+            only that owner. Keep <EnvVar>GRITGRID_SESSION_SECRET</EnvVar> as it is unless you also want to sign out
+            both owners on every device.
           </p>
         </section>
 

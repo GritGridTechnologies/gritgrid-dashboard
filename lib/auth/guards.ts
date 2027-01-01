@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession, type Viewer } from "@/lib/auth/session";
 import { can, CAPABILITY_LABELS, type Capability } from "@/lib/auth/permissions";
 import { loginHref, SET_PASSWORD_PATH } from "@/lib/auth/policy";
+import type { OwnerSlot } from "@/lib/auth/owner";
 import type { ActionErrorCode, ActionResult } from "@/lib/actions/types";
 
 export type { ActionErrorCode, ActionResult };
@@ -73,11 +74,12 @@ export async function requireDashboardSession(): Promise<Viewer> {
 /**
  * Gate for /set-password: only a restricted (temporary-password) session may
  * render it. Anonymous visitors sign in first; fully signed-in visitors have
- * nothing to change here and go to the dashboard.
+ * nothing to change here and go to the dashboard. Returns which owner slot is
+ * signed in so the page can show that owner's environment variable names.
  */
-export async function requirePasswordChangeSession(): Promise<Viewer> {
+export async function requirePasswordChangeSession(): Promise<{ viewer: Viewer; ownerSlot: OwnerSlot | null }> {
   const session = await getSession();
   if (session.status !== "authenticated") redirect(loginHref());
   if (!session.mustChangePassword) redirect("/");
-  return session.viewer;
+  return { viewer: session.viewer, ownerSlot: session.ownerSlot };
 }

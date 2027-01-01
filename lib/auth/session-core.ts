@@ -1,7 +1,7 @@
 import { BACKEND_TOKEN_ENV, getApiBaseUrl } from "@/lib/backend/config";
 import { ENDPOINTS } from "@/lib/backend/endpoints";
 import { isRole, type Role } from "@/lib/auth/permissions";
-import { isOwnerConfigured, resolveOwnerSession } from "@/lib/auth/owner";
+import { isOwnerConfigured, resolveOwnerSession, type OwnerSlot } from "@/lib/auth/owner";
 
 export type Viewer = {
   id: string;
@@ -20,7 +20,7 @@ export type SessionFailureCode =
   | "invalid_response";
 
 /**
- * Where a verified session came from: the interim single-owner sign-in
+ * Where a verified session came from: the interim owner sign-in
  * (`owner`, verified on this server from env-configured credentials) or the
  * GritGrid identity backend (`backend`, verified via GET /auth/me).
  */
@@ -32,9 +32,17 @@ export type SessionState =
       viewer: Viewer;
       checkedAt: string;
       authSource: AuthSource;
+      /** Which env-configured owner signed in; null for backend sessions. */
+      ownerSlot: OwnerSlot | null;
       mustChangePassword: boolean;
     }
   | { status: "unauthenticated"; code: SessionFailureCode; reason: string; checkedAt: string };
+
+/** Owner 1 keeps its original identity so existing sessions and UI are unchanged. */
+const OWNER_IDENTITIES: Record<OwnerSlot, { id: string; name: string; title: string }> = {
+  owner1: { id: "owner", name: "Workspace owner", title: "Owner sign-in" },
+  owner2: { id: "owner-2", name: "Second owner", title: "Owner 2 sign-in" },
+};
 
 type BackendIdentity = {
   id?: string;
@@ -97,20 +105,22 @@ export async function checkSignInReadiness(): Promise<SignInReadiness> {
 export async function resolveSession(cookieHeader: string | null | undefined): Promise<SessionState> {
   const checkedAt = new Date().toISOString();
 
-  // Interim single-owner session, verified locally from the signed cookie.
+  // Interim owner session, verified locally from the signed cookie.
   const owner = await resolveOwnerSession(cookieHeader);
   if (owner) {
+    const identity = OWNER_IDENTITIES[owner.slot];
     return {
       status: "authenticated",
       viewer: {
-        id: "owner",
-        name: "Workspace owner",
+        id: identity.id,
+        name: identity.name,
         email: owner.email,
         role: "admin",
-        title: "Owner sign-in",
+        title: identity.title,
       },
       checkedAt,
       authSource: "owner",
+      ownerSlot: owner.slot,
       mustChangePassword: owner.mustChangePassword,
     };
   }
@@ -190,6 +200,7 @@ export async function resolveSession(cookieHeader: string | null | undefined): P
     },
     checkedAt,
     authSource: "backend",
+    ownerSlot: null,
     mustChangePassword: false,
   };
 }

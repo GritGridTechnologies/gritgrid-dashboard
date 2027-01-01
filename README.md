@@ -56,9 +56,9 @@ preview/demo login and no client-side session state.
 
 Sessions come from one of two sources, checked in this order:
 
-1. **Interim single-owner sign-in** — one owner email + one PBKDF2 password hash kept in server-only environment
-   variables. This is the only working sign-in until the gritgrid-ai backend ships its own auth. It is verified on this
-   server, **not** by the backend.
+1. **Interim owner sign-in** — owner 1 (original variables) plus an optional owner 2, each with their own email and
+   PBKDF2 password hash kept in server-only environment variables. This is the only working sign-in until the
+   gritgrid-ai backend ships its own auth. It is verified on this server, **not** by the backend.
 2. **GritGrid identity backend** — cookies forwarded to `GRITGRID_API_BASE_URL` + `GET /auth/me`, accepted only with a
    verified identity and a known role. Kept wired for when the backend publishes its contract (currently `404`, see below).
 
@@ -67,26 +67,41 @@ Sessions come from one of two sources, checked in this order:
 | Edge gate | `proxy.ts` | Runs before any render. Anonymous requests to dashboard routes → `307 /login?next=<path>`; anonymous requests to `/api/*` → `401 {"error":"unauthenticated"}`. Signed-in visitors hitting `/login` are sent on to the safe `next` path. A temporary-password session is confined to `/set-password` + sign-out (other pages → `/set-password`, other `/api/*` → `403 {"error":"password_change_required"}`). |
 | Server guards | `lib/auth/guards.ts` | `requireDashboardSession()` in the dashboard layout, every dashboard page (first statement, before any data fetch) and the shell data loader; `authorize()` denies every mutation for a temporary-password session — so the gate does not depend on the proxy alone. |
 | Session verification | `lib/auth/session-core.ts` | One definition of "signed in": owner session first (`lib/auth/owner.ts`), then backend `GET /auth/me`. Anything else (no config, no cookie, bad signature, expired, rotated hash, 401/403, 404/405, network error, malformed body) is unauthenticated. |
-| Owner auth core | `lib/auth/owner.ts`, `lib/auth/owner-password.ts` | Env-config parsing (fail closed), PBKDF2-SHA256 verification in constant time, HMAC-signed session token with a fingerprint of the current hash + must-change flag, Web Crypto hash generator shared with the browser tools. No new dependencies. |
-| Login page | `app/login/page.tsx` | Anonymous entry point. Shows the gate status (not configured / temporarily unavailable / sign in); disables the form when sign-in is not configured; links to Forgot password and Owner setup. |
-| Sign-in route (BFF) | `app/api/auth/login/route.ts` | Same-origin-checked `POST`. Verifies email + password on the server only, generic `401 "Invalid email or password."` for every mismatch, in-memory per-instance throttle + fixed failure delay, issues the httpOnly `Secure` `SameSite=Lax` cookie. Missing/malformed env → `503 not_configured`, never a fallback. |
+| Owner auth core | `lib/auth/owner.ts`, `lib/auth/owner-password.ts` | Env-config parsing for owner 1 + optional owner 2 (fail closed per owner, duplicate email rejects owner 2), PBKDF2-SHA256 verification in constant time, HMAC-signed session token naming the owner slot with a fingerprint of that owner's current hash + must-change flag, Web Crypto hash generator shared with the browser tools. No new dependencies. |
+| Login page | `app/login/page.tsx` | Anonymous entry point. Shows the gate status (not configured / temporarily unavailable / sign in); disables the form when sign-in is not configured; links to Forgot password and Owner setup. Either owner signs in here with their own email + password. |
+| Sign-in route (BFF) | `app/api/auth/login/route.ts` | Same-origin-checked `POST`. Verifies email + password on the server only against every configured owner, generic `401 "Invalid email or password."` for every mismatch, in-memory per-instance throttle + fixed failure delay, issues the httpOnly `Secure` `SameSite=Lax` cookie. Missing/malformed env → `503 not_configured`, never a fallback. |
 | Sign-out | `app/api/auth/logout/route.ts` | Same-origin-checked `POST`; clears every cookie on this origin (owner session included) and redirects to `/login`. |
-| Owner setup | `app/owner-setup/page.tsx` | Public page that grants nothing: browser-only WebCrypto generator for a temporary password hash, shown once with copy + the exact Vercel steps. The temporary password never leaves the browser and is never stored. |
-| Set password | `app/set-password/page.tsx` | Only reachable by a temporary-password session. New + confirm password (min 12 chars), browser-only hash, shown once + copy, activation steps for Vercel. Transparent that there is no database: updating `GRITGRID_OWNER_PASSWORD_HASH` + `GRITGRID_OWNER_MUST_CHANGE_PASSWORD=false` and redeploying is what activates it. |
-| Forgot password | `app/forgot-password/page.tsx` | Explains that no reset email is sent (no mail provider / account DB yet), never claims one was, and walks through recovery via Vercel project access. |
+| Owner setup | `app/owner-setup/page.tsx` | Public page that grants nothing: browser-only WebCrypto generator for a temporary password hash, shown once with copy + the exact Vercel steps for owner 1 and for adding the optional owner 2. The temporary password never leaves the browser and is never stored. |
+| Set password | `app/set-password/page.tsx` | Only reachable by a temporary-password session. New + confirm password (min 12 chars), browser-only hash, shown once + copy, activation steps for Vercel using the signed-in owner's variable names (owner 1 or OWNER2). Transparent that there is no database: updating that owner's password hash + must-change flag to `false` and redeploying is what activates it. |
+| Forgot password | `app/forgot-password/page.tsx` | Explains that no reset email is sent to either owner (no mail provider / account DB yet), never claims one was, and walks through recovery via Vercel project access for owner 1 and owner 2. |
 
 ### Interim owner sign-in setup
 
 Server-only environment variables (never `NEXT_PUBLIC_`, never committed; `/.env.example` holds empty placeholders only):
 
+Owner 1 — original variables (required):
+
 | Variable | Value |
 | --- | --- |
-| `GRITGRID_OWNER_EMAIL` | The single owner email allowed to sign in. |
+| `GRITGRID_OWNER_EMAIL` | Owner 1's email address allowed to sign in. |
 | `GRITGRID_OWNER_PASSWORD_HASH` | `pbkdf2-sha256$600000$<saltB64>$<hashB64>` — PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte random salt, 32-byte hash. Generated in the browser at `/owner-setup` or `/set-password`. |
 | `GRITGRID_OWNER_MUST_CHANGE_PASSWORD` | `true` while a temporary password must be replaced (restricted session), `false` for the permanent password. |
-| `GRITGRID_SESSION_SECRET` | Long random signing secret (at least 32 chars, e.g. `openssl rand -base64 48`). |
+| `GRITGRID_SESSION_SECRET` | Long random signing secret (at least 32 chars, e.g. `openssl rand -base64 48`). Shared by owner 1 and owner 2. |
 
-Owner setup steps:
+Owner 2 — optional second owner (leave all three empty to run with owner 1 only):
+
+| Variable | Value |
+| --- | --- |
+| `GRITGRID_OWNER2_EMAIL` | Owner 2's email address; must differ from `GRITGRID_OWNER_EMAIL` (a duplicate disables owner 2). |
+| `GRITGRID_OWNER2_PASSWORD_HASH` | Same hash format, generated at `/owner-setup` or `/set-password`. |
+| `GRITGRID_OWNER2_MUST_CHANGE_PASSWORD` | `true` while owner 2 must replace a temporary password, `false` for the permanent password. |
+
+Owner 2 reuses `GRITGRID_SESSION_SECRET` — there is no separate OWNER2 secret. If the OWNER2 variables are partially set,
+malformed, or use owner 1's email, owner 2 is disabled (fail closed) without exposing which variable is wrong, and owner
+1 keeps working. A missing or malformed `GRITGRID_SESSION_SECRET` disables both owners. Either owner signs in at `/login`
+with their own email + password and gets full owner access.
+
+Owner 1 setup steps:
 
 1. Open `/owner-setup` and generate a hash for a temporary password (copy the hash — shown once). The temporary password
    stays in your browser; keep it in your password manager until first sign-in.
@@ -98,22 +113,44 @@ Owner setup steps:
    sign-out are reachable).
 5. Generate the permanent password hash at `/set-password`; in Vercel replace `GRITGRID_OWNER_PASSWORD_HASH` with it and
    set `GRITGRID_OWNER_MUST_CHANGE_PASSWORD=false`; redeploy; sign in again with the new password. The temporary password
-   and any earlier session cookie stop working.
+   and any earlier session cookie for owner 1 stop working.
+
+Adding the second owner (optional):
+
+1. Make sure owner 1 is set up and `GRITGRID_SESSION_SECRET` already exists — owner 2 reuses it, no new secret is needed.
+2. Open `/owner-setup`, generate a temporary password hash for the second owner, and copy it.
+3. In Vercel → Project Settings → Environment Variables, add three Production variables:
+   `GRITGRID_OWNER2_EMAIL` (must differ from `GRITGRID_OWNER_EMAIL`), `GRITGRID_OWNER2_PASSWORD_HASH` (the copied hash)
+   and `GRITGRID_OWNER2_MUST_CHANGE_PASSWORD=true`.
+4. Redeploy — the redeploy is what activates owner 2. No reset email is sent to either owner.
+5. Sign in at `/login` with owner 2's email + temporary password → redirected to `/set-password`, which shows the OWNER2
+   variable names. Only that page and sign-out are reachable.
+6. Generate owner 2's permanent password hash at `/set-password`; in Vercel replace `GRITGRID_OWNER2_PASSWORD_HASH` with
+   it and set `GRITGRID_OWNER2_MUST_CHANGE_PASSWORD=false`; redeploy; sign in again. Owner 1's variables, password and
+   sessions are untouched.
+
+To remove owner 2 again, delete the three OWNER2 variables and redeploy; owner 1 keeps working.
 
 Security properties:
 
-- **Fail closed** — any missing or malformed variable disables sign-in (`503 not_configured`); there are no default,
-  demo or shared credentials anywhere in the code, docs or `.env.example`.
+- **Fail closed per owner** — owner 1 is disabled if any of its variables is missing or malformed (`503 not_configured`
+  when no owner is usable); a partial, malformed or duplicate-email OWNER2 configuration disables only owner 2. There are
+  no default, demo or shared credentials anywhere in the code, docs or `.env.example`.
 - **Session cookie** — `gg_owner_session`, HMAC-SHA256 signed with `GRITGRID_SESSION_SECRET`, `httpOnly`, `Secure`,
-  `SameSite=Lax`, `Path=/`, with expiry (15 min for a temporary-password session, 8 h otherwise). The signed token embeds
-  a fingerprint of the current password hash + must-change flag, so rotating the hash (or the secret) invalidates every
-  existing session. Signing out clears all cookies on this origin.
-- **Passwords/hashes are never logged**; verification uses constant-time comparison, a generic invalid-credentials
-  message and a small fixed delay. The in-memory throttle (5 failures / 10 min per client IP) is best effort per server
-  instance — no shared store is provisioned yet.
-- **Limitations (by design, interim):** a single owner, no database persistence, activation requires a Vercel env update +
-  redeploy, and no email-based reset. The UI says so instead of faking persistence or sending mail. Sessions are verified
-  by this server against env credentials — the GritGrid backend has not verified them.
+  `SameSite=Lax`, `Path=/`, with expiry (15 min for a temporary-password session, 8 h otherwise). The signed token names
+  the owner slot (owner 1 or owner 2) and embeds a fingerprint of that owner's current password hash + must-change flag,
+  so rotating one owner's hash or flag invalidates only that owner's sessions; rotating `GRITGRID_SESSION_SECRET`
+  invalidates every session for both owners. Tokens issued before owner 2 support (`gg1`) stay valid for owner 1 until
+  they expire. Signing out clears all cookies on this origin.
+- **No ambiguous matches** — emails are trimmed and lowercased consistently; a duplicate owner email disables owner 2 at
+  config time, and the login route additionally requires exactly one matching owner.
+- **Passwords/hashes are never logged**; verification uses constant-time comparison for every configured owner (a wrong
+  email, the other owner's email and a wrong password cost the same work and return the same generic message) plus a
+  small fixed delay. The in-memory throttle (5 failures / 10 min per client IP) is shared by both owners but best effort
+  per server instance — no shared store is provisioned yet.
+- **Limitations (by design, interim):** at most two env-configured owners, no database persistence, activation requires a
+  Vercel env update + redeploy, and no email-based reset. The UI says so instead of faking persistence or sending mail.
+  Sessions are verified by this server against env credentials — the GritGrid backend has not verified them.
 
 ### Backend contract (names only)
 
@@ -157,6 +194,10 @@ Dashboard (server-side only — never exposed to the browser):
 
 - `GRITGRID_API_BASE_URL` — base URL of the GritGrid backend (required for live data).
 - `GRITGRID_API_BEARER_TOKEN` — optional server-to-server bearer credential for the backend.
+- `GRITGRID_OWNER_EMAIL`, `GRITGRID_OWNER_PASSWORD_HASH`, `GRITGRID_OWNER_MUST_CHANGE_PASSWORD`, `GRITGRID_SESSION_SECRET` —
+  interim owner 1 sign-in (see "Interim owner sign-in setup").
+- `GRITGRID_OWNER2_EMAIL`, `GRITGRID_OWNER2_PASSWORD_HASH`, `GRITGRID_OWNER2_MUST_CHANGE_PASSWORD` — optional second owner;
+  reuses `GRITGRID_SESSION_SECRET`.
 - `NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL` — pre-existing development redirect helper (not used for app data).
 
 Backend-side only (the dashboard never receives or stores these):
